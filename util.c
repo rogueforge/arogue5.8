@@ -2,7 +2,7 @@
  * all sorts of miscellaneous routines
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -842,14 +842,12 @@ register char *s1, *s2;
 register int len;
 {
     register char *sp;
-#if USG5_0
-    char *unctrl();
-#endif
 
     while (len--)
     {
-	strcpy(s1, (sp = unctrl(*s2++)));
+	strcpy(s1, (sp = unctrl(*s2)));
 	s1 += strlen(sp);
+        s2++;
     }
     *s1 = '\0';
 }
