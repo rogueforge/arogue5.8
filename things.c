@@ -3,7 +3,7 @@
  * potions and scrolls
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -436,7 +436,7 @@ register struct object *op;
 	    msg("The artifact turns on you.");
 	    msg("It crushes your mind!!! -- More --");
 	    pstats.s_hpt = -1;
-	    wait_for (' ');
+	    wait_for (cw,' ');
 	    death(D_RELIC);
 	}
 	else {
@@ -524,7 +524,8 @@ int thing_type;
     item = new_item(sizeof *cur);
     cur = OBJPTR(item);
     cur->o_hplus = cur->o_dplus = 0;
-    cur->o_damage = cur->o_hurldmg = "0d0";
+    strcpy(cur->o_damage,"0d0");
+    strcpy(cur->o_hurldmg,"0d0");
     cur->o_ac = 0;
     cur->o_count = 1;
     cur->o_group = 0;
@@ -699,7 +700,7 @@ int thing_type;
 	    }
 	otherwise:
 	    debug("Picked a bad kind of object");
-	    wait_for(' ');
+	    wait_for(msg,' ');
     }
     return item;
 }
@@ -721,7 +722,8 @@ int type, which, hit, damage;
     obj->contents = NULL;
     obj->o_type = type;
     obj->o_which = which;
-    obj->o_damage = obj->o_hurldmg = "0d0";
+    strcpy(obj->o_damage,"0d0");
+    strcpy(obj->o_hurldmg,"0d0");
     obj->o_hplus = 0;
     obj->o_dplus = 0;
     obj->o_flags = 0;
