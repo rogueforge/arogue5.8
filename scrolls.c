@@ -2,7 +2,7 @@
  * Read a scroll and let it happen
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -70,7 +70,7 @@ genocide()
 	if ((num_monst -= num_lines) > 0) {
 	    mvwaddstr(hw, LINES-1, 0, morestr);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw,' ');
 	}
 
 	else {
@@ -505,7 +505,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	    }
 	when S_GENOCIDE:
 	    msg("You have been granted the boon of genocide!--More--");
-	    wait_for(' ');
+	    wait_for(cw,' ');
 	    msg("");
 	    genocide();
 	    if (is_scroll) s_know[S_GENOCIDE] = TRUE;
