@@ -2,7 +2,7 @@
  * global variable initializaton
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -18,7 +18,7 @@
 #include "mach_dep.h"
 
 
-static char *rainbow[] = {
+char *rainbow[NCOLORS] = {
 
 "Amber",		"Aquamarine",		"Beige",
 "Black",		"Blue",			"Brown",
@@ -32,29 +32,28 @@ static char *rainbow[] = {
 "Turquoise",		"Vermilion",		"Violet",
 "White",		"Yellow",
 };
-#define NCOLORS (sizeof rainbow / sizeof (char *))
 
-static char *sylls[] = {
-    "a", "ab", "ag", "aks", "ala", "an", "ankh", "app", "arg", "arze",
+char *sylls[NSYLLS] = {
+    "a",   "ab",  "ag",  "aks", "ala", "an",  "ankh","app", "arg", "arze",
     "ash", "ban", "bar", "bat", "bek", "bie", "bin", "bit", "bjor",
-    "blu", "bot", "bu", "byt", "comp", "con", "cos", "cre", "dalf",
-    "dan", "den", "do", "e", "eep", "el", "eng", "er", "ere", "erk",
-    "esh", "evs", "fa", "fid", "for", "fri", "fu", "gan", "gar",
-    "glen", "gop", "gre", "ha", "he", "hyd", "i", "ing", "ion", "ip",
-    "ish", "it", "ite", "iv", "jo", "kho", "kli", "klis", "la", "lech",
-    "man", "mar", "me", "mi", "mic", "mik", "mon", "mung", "mur",
-    "nej", "nelg", "nep", "ner", "nes", "nes", "nih", "nin", "o", "od",
-    "ood", "org", "orn", "ox", "oxy", "pay", "pet", "ple", "plu", "po",
-    "pot", "prok", "re", "rea", "rhov", "ri", "ro", "rog", "rok", "rol",
-    "sa", "san", "sat", "see", "sef", "seh", "shu", "ski", "sna",
-    "sne", "snik", "sno", "so", "sol", "sri", "sta", "sun", "ta",
-    "tab", "tem", "ther", "ti", "tox", "trol", "tue", "turs", "u",
-    "ulk", "um", "un", "uni", "ur", "val", "viv", "vly", "vom", "wah",
-    "wed", "werg", "wex", "whon", "wun", "xo", "y", "yot", "yu",
-    "zant", "zap", "zeb", "zim", "zok", "zon", "zum",
+    "blu", "bot", "bu",  "byt", "comp","con", "cos", "cre", "dalf",
+    "dan", "den", "do",  "e",   "eep", "el",  "eng", "er",  "ere", "erk",
+    "esh", "evs", "fa",  "fid", "for", "fri", "fu",  "gan", "gar",
+    "glen","gop", "gre", "ha",  "he",  "hyd", "i",   "ing", "ion", "ip",
+    "ish", "it",  "ite", "iv",  "jo",  "kho", "kli", "klis","la",  "lech",
+    "man", "mar", "me",  "mi",  "mic", "mik", "mon", "mung","mur",
+    "nej", "nelg","nep", "ner", "nes", "nes", "nih", "nin", "o",   "od",
+    "ood", "org", "orn", "ox",  "oxy", "pay", "pet", "ple", "plu", "po",
+    "pot", "prok","re",  "rea", "rhov","ri",  "ro",  "rog", "rok", "rol",
+    "sa",  "san", "sat", "see", "sef", "seh", "shu", "ski", "sna",
+    "sne", "snik","sno", "so",  "sol", "sri", "sta", "sun", "ta",
+    "tab", "tem", "ther","ti",  "tox", "trol","tue", "turs","u",
+    "ulk", "um",  "un",  "uni", "ur",  "val", "viv", "vly", "vom", "wah",
+    "wed", "werg","wex", "whon","wun", "xo",  "y",   "yot", "yu",
+    "zant","zap", "zeb", "zim", "zok", "zon", "zum",
 };
 
-static char *stones[] = {
+char *stones[NSTONES] = {
 	"Agate",		"Alexandrite",		"Amethyst",
 	"Azurite",		"Bloodstone",		"Cairngorm",
 	"Carnelian",		"Chalcedony",		"Chrysoberyl",
@@ -72,9 +71,8 @@ static char *stones[] = {
 	"Tiger eye",		"Topaz",		"Tourmaline",
 	"Turquoise",		"Zircon",
 };
-#define NSTONES (sizeof stones / sizeof (char *))
 
-static char *wood[] = {
+char *wood[NWOOD] = {
 	"Avocado wood",	"Balsa",	"Banyan",	"Birch",
 	"Cedar",	"Cherry",	"Cinnibar",	"Dogwood",
 	"Driftwood",	"Ebony",	"Eucalyptus",	"Hemlock",
@@ -82,15 +80,13 @@ static char *wood[] = {
 	"Oak",		"Pine",		"Redwood",	"Rosewood",
 	"Teak",		"Walnut",	"Zebra wood", 	"Persimmon wood",
 };
-#define NWOOD (sizeof wood / sizeof (char *))
 
-static char *metal[] = {
+char *metal[NMETAL] = {
 	"Aluminium",	"Bone",		"Brass",	"Bronze",
 	"Copper",	"Chromium",	"Iron",		"Lead",
 	"Magnesium",	"Pewter",	"Platinum",	"Silver",
 	"Steel",	"Tin",		"Titanium",	"Zinc",
 };
-#define NMETAL (sizeof metal / sizeof (char *))
 
 
 
@@ -113,7 +109,7 @@ register int bound;
 	printf("%4d%% %s\n", magic->mi_prob, magic->mi_name);
     printf(retstr);
     fflush(stdout);
-    while (readchar() != '\n')
+    while (getchar() != '\n')
 	continue;
 }
 
@@ -293,7 +289,7 @@ init_player()
     /* 
      * allow me to describe a super character 
      */
-    if (wizard && getuid() == AUTHOR && strcmp(getenv("SUPER"),"YES") == 0) {
+    if (wizard && md_getuid() == AUTHOR && strcmp(getenv("SUPER"),"YES") == 0) {
 	    pstats.s_str = 25;
 	    pstats.s_intel = 25;
 	    pstats.s_wisdom = 25;
@@ -304,7 +300,7 @@ init_player()
 	    pstats.s_lvl = 20;
 	    pstats.s_hpt = 500;
 	    pstats.s_carry = totalenc();
-	    pstats.s_dmg = "3d4";
+	    strcpy(pstats.s_dmg,"3d4");
 	    if (player.t_ctype == C_FIGHTER)
 		weap_item = spec_item(WEAPON, TWOSWORD, 5, 5);
 	    else
@@ -355,7 +351,7 @@ init_player()
 		when C_CLERIC:   pstats.s_wisdom= (rnd(10) == 7) ? 18 : 16;
 		when C_THIEF:    pstats.s_dext	= (rnd(10) == 7) ? 18 : 16;
 	    }
-	    pstats.s_dmg = "1d4";
+	    strcpy(pstats.s_dmg,"1d4");
 	    stat_total =pstats.s_str  + pstats.s_intel + pstats.s_wisdom +
 			pstats.s_dext + pstats.s_const;
 	    /*
