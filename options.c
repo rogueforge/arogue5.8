@@ -1,20 +1,17 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * This file has all the code for the option command.
  * I would rather this command were not necessary, but
  * it is the only way to keep the wolves off of my back.
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -30,7 +27,7 @@
 struct optstruct {
     char	*o_name;	/* option name */
     char	*o_prompt;	/* prompt for interactive entry */
-    int		*o_opt;		/* pointer to thing to set */
+    int 	*o_opt;		/* pointer to thing to set */
     int		(*o_putfunc)();	/* function to print value */
     int		(*o_getfunc)();	/* function to get value interactively */
 };
@@ -224,7 +221,7 @@ WINDOW *win;
 #ifdef USG5_0
 	else if (c == _tty.c_cc[VERASE]) /* process erase character */
 #endif
-#ifdef USG5_2
+#if !defined(BSD) && !defined(USG5_0)
 	else if (c == erasechar()) /* process erase character */
 #endif
 	{
@@ -244,7 +241,7 @@ WINDOW *win;
 #ifdef USG5_0
 	else if (c == _tty.c_cc[VKILL])  /* process kill character */
 #endif
-#ifdef USG5_2
+#if !defined(BSD) && !defined(USG5_0)
 	else if (c == killchar()) /* process kill character */
 #endif
 	{
@@ -394,12 +391,12 @@ register char *str;
 
 		    /* Put the value into the option field */
 		    if (op->o_putfunc != put_abil) 
-			strcpy(op->o_opt, value);
+			strcpy((char *)op->o_opt, value);
 
 		    else if (*op->o_opt == -1) { /* Only init ability once */
 			register int len = strlen(value);
 
-			if (isupper(value[0])) value[0] = _tolower(value[0]);
+			if (isupper(value[0])) value[0] = tolower(value[0]);
 			if (EQSTR(value, "fighter", len))
 				*op->o_opt = C_FIGHTER;
 			else if (EQSTR(value, "magic", min(len, 5)))
@@ -442,7 +439,7 @@ WINDOW *win;
     char *abil;
 
     switch (*ability) {
-	when C_MAGICIAN:abil = "Magic User";
+	case C_MAGICIAN:abil = "Magic User";
 	when C_FIGHTER:	abil = "Fighter";
 	when C_CLERIC:	abil = "Cleric";
 	when C_THIEF:	abil = "Thief";

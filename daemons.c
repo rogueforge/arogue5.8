@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * All the daemon and fuse functions are in here
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -39,7 +36,7 @@ register struct thing *tp;
     }
     tp->t_quiet++;
     switch (tp->t_ctype) {
-	when C_MAGICIAN:
+	case C_MAGICIAN:
 	    limit = 8 - curp->s_lvl;
 	    new_points = curp->s_lvl - 3;
 	when C_THIEF:
@@ -429,7 +426,7 @@ register struct object *obj;
 	return;
     
     switch(rnd(9)) {
-	when 0: tobj->o_ac = P_PHASE;
+	case 0: tobj->o_ac = P_PHASE;
 	when 1: tobj->o_ac = P_CLEAR;
 	when 2: tobj->o_ac = P_SEEINVIS;
 	when 3: tobj->o_ac = P_HEALING;

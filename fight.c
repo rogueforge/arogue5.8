@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * All the fighting gets done here
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -463,7 +460,7 @@ bool thrown;
 	     * Suffocating our hero
 	     */
 	    if (on(*mp, CANSUFFOCATE) && (rnd(100) < 15) &&
-		(find_slot(suffocate) == NULL)) {
+		(find_slot(suffocate) == FALSE)) {
 		turn_on(*mp, DIDSUFFOCATE);
 		msg("The %s is beginning to suffocate you.", mname);
 		fuse(suffocate, 0, roll(4,2), AFTER);
@@ -700,7 +697,7 @@ bool thrown;
 	else miss(weapon, mp, mname, NULL);
     }
     if (fight_flush)
-#ifdef USG5_2
+#if !defined(BSD) && !defined(USG5_0)
 	flushinp();
 #else
 	flushout();
@@ -773,7 +770,7 @@ bool back_stab;
     else {
 	if (weap->o_type == RELIC) {
 	    switch (weap->o_which) {
-		when MUSTY_DAGGER:	cp = "1d4+1/1d4+1";
+		case MUSTY_DAGGER:	cp = "1d4+1/1d4+1";
 		when YEENOGHU_FLAIL:	cp = "3d6/paralyze/confuse";
 		when HRUGGEK_MSTAR:	cp = "3d10";
 		when MING_STAFF:	cp = "1d8";
@@ -800,7 +797,7 @@ bool back_stab;
 
 	if (weap != NULL && weap->o_type == RELIC) {
 	    switch (weap->o_which) {
-		when MUSTY_DAGGER:
+		case MUSTY_DAGGER:
 		    if (att != &pstats || /* Not player or good stats */
 			(str_compute() > 15 && dex_compute() > 15)) {
 			int bonuses;
@@ -896,7 +893,7 @@ bool back_stab;
 
 	    /* Take care of special effects */
 	    switch (ndice) {
-	      when CONF_DAMAGE:
+	      case CONF_DAMAGE:
 		if (def == &pstats) { /* Monster attacks player */
 		    if (!save(VS_MAGIC, &player, 0) && off(player, ISCLEAR)) {
 			msg("You feel disoriented.");
@@ -994,7 +991,7 @@ bool back_stab;
 		 * If defender is wearing a cloak of displacement -- no damage
 		 * the first time. (unless its a hurled magic missile)
 		 */
-		if (weap->o_type != MISSILE			 &&
+		if ( ((weap == NULL) || weap->o_type != MISSILE) &&
 		    def == &pstats				 &&	
 		    cur_misc[WEAR_CLOAK] != NULL		 &&
 		    cur_misc[WEAR_CLOAK]->o_which == MM_DISP &&
@@ -1067,7 +1064,8 @@ register struct thing *tp;
 register char *er, *ee;
 bool back_stab;
 {
-    register char *s,
+    register char *s;
+    char 
     	          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
     bool see_monst = !invisible(tp);	/* Can the player see the monster? */
@@ -1102,7 +1100,7 @@ bool back_stab;
 	else {
 	    switch (rnd(4))
 	    {
-		when 0: s = " scored an excellent hit on ";
+		case 0: s = " scored an excellent hit on ";
 		when 1: s = " hit ";
 		when 2: s = (er == 0 ? " have injured " : " has injured ");
 		when 3: s = (er == 0 ? " swing and hit " : " swings and hits ");
@@ -1125,7 +1123,8 @@ register struct object *weapon;
 register struct thing *tp;
 register char *er, *ee;
 {
-    register char *s,
+    register char *s;
+    char
     	          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
     bool see_monst = !invisible(tp);	/* Can the player see the monster? */
@@ -1150,7 +1149,7 @@ register char *er, *ee;
     addmsg(att_name);
     switch (terse ? 0 : rnd(4))
     {
-	when 0: s = (er == 0 ? " miss" : " misses");
+	case 0: s = (er == 0 ? " miss" : " misses");
 	when 1: s = (er == 0 ? " swing and miss" : " swings and misses");
 	when 2: s = (er == 0 ? " barely miss" : " barely misses");
 	when 3: s = (er == 0 ? " don't hit" : " doesn't hit");
@@ -1214,7 +1213,7 @@ hung_dam()
 	reg int howmuch;
 
 	switch(hungry_state) {
-		case F_OK:
+		case F_OKAY:
 		case F_HUNGRY:	howmuch = 0;
 		when F_WEAK:	howmuch = -1;
 		when F_FAINT:	howmuch = -2;
@@ -1463,7 +1462,7 @@ struct thing *mp;
 
     if (thrown != NULL) {	/* Using a projectile weapon */
       switch (thrown->o_which) {
-	when BOLT:	look_for = CROSSBOW;	/* Find the crossbow */
+	case BOLT:	look_for = CROSSBOW;	/* Find the crossbow */
 	when ARROW:	look_for = BOW;		/* Find the bow */
 	when ROCK:	look_for = SLING;	/* find the sling */
 	otherwise:	return(NULL);
@@ -1484,7 +1483,7 @@ struct thing *mp;
 	/* If we have a usable RELIC, return it */
 	if (thrown == NULL && obj->o_type == RELIC) {
 	    switch (obj->o_which) {
-		when MUSTY_DAGGER:
+		case MUSTY_DAGGER:
 		case YEENOGHU_FLAIL:
 		case HRUGGEK_MSTAR:
 		case MING_STAFF:
@@ -1497,7 +1496,7 @@ struct thing *mp;
 	/* Otherwise if it's a usable weapon, it is a good candidate */
 	else if (thrown == NULL && obj->o_type == WEAPON) {
 	    switch (obj->o_which) {
-		when DAGGER:
+		case DAGGER:
 		    new_rate = 0;
 		when BATTLEAXE:
 		    new_rate = 1;

@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Hero movement commands
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -78,7 +75,7 @@ register coord *tc;
 	mvwaddch(cw, tp->tr_pos.y, tp->tr_pos.x, tp->tr_type);
     }
     switch (ch = tp->tr_type) {
-	when TRAPDOOR:
+	case TRAPDOOR:
 	    if (is_player) {
 		level++;
 		pstats.s_hpt -= roll(1, 10);
@@ -346,7 +343,7 @@ register coord *tc;
     /* Move the cursor back onto the hero */
     wmove(cw, hero.y, hero.x);
 
-#ifdef USG5_2
+#if !defined(BSD) && !defined(USG5_0)
     flushinp();
 #else
     flushout();		/* flush typeahead */
@@ -540,7 +537,7 @@ dip_it()
 	    switch(ob->o_type) {
 		case WEAPON:
 		    if(i < 50) {		/* enchant weapon here */
-			if ((ob->o_flags & ISCURSED) == NULL) {
+			if ((ob->o_flags & ISCURSED) == 0) {
 				ob->o_hplus += 1;
 				ob->o_dplus += 1;
 			}
@@ -552,7 +549,7 @@ dip_it()
 		        msg("The %s glows blue for a moment.",weaps[wh].w_name);
 		    }
 		    else if(i < 70) {	/* curse weapon here */
-			if ((ob->o_flags & ISCURSED) == NULL) {
+			if ((ob->o_flags & ISCURSED) == 0) {
 				ob->o_hplus = -(rnd(2)+1);
 				ob->o_dplus = -(rnd(2)+1);
 			}
@@ -567,7 +564,7 @@ dip_it()
 			msg(nothing);
 		when ARMOR:
 		    if (i < 50) {	/* enchant armor */
-			if((ob->o_flags & ISCURSED) == NULL)
+			if((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac -= rnd(2) + 1;
 			else
 			    ob->o_ac = -rnd(3)+ armors[wh].a_class;
@@ -575,7 +572,7 @@ dip_it()
 		        msg("The %s glows blue for a moment",armors[wh].a_name);
 		    }
 		    else if(i < 75){	/* curse armor */
-			if ((ob->o_flags & ISCURSED) == NULL)
+			if ((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac = rnd(3)+ armors[wh].a_class;
 			else
 			    ob->o_ac += rnd(2) + 1;
@@ -619,14 +616,14 @@ dip_it()
 		    msg("The %s potion bubbles for a moment.",p_colors[wh]);
 		when RING:
 		    if(i < 50) {	 /* enchant ring */
-			if ((ob->o_flags & ISCURSED) == NULL)
+			if ((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac += rnd(2) + 1;
 			else
 			    ob->o_ac = rnd(2) + 1;
 			ob->o_flags &= ~ISCURSED;
 		    }
 		    else if(i < 80) { /* curse ring */
-			if ((ob->o_flags & ISCURSED) == NULL)
+			if ((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac = -(rnd(2) + 1);
 			else
 			    ob->o_ac -= (rnd(2) + 1);
@@ -640,14 +637,14 @@ dip_it()
 		    case MM_BRACERS:
 		    case MM_PROTECT:
 			if(i < 50) {	 /* enchant item */
-			    if ((ob->o_flags & ISCURSED) == NULL)
+			    if ((ob->o_flags & ISCURSED) == 0)
 				ob->o_ac += rnd(2) + 1;
 			    else
 				ob->o_ac = rnd(2) + 1;
 			    ob->o_flags &= ~ISCURSED;
 			}
 			else if(i < 80) { /* curse item */
-			    if ((ob->o_flags & ISCURSED) == NULL)
+			    if ((ob->o_flags & ISCURSED) == 0)
 				ob->o_ac = -(rnd(2) + 1);
 			    else
 				ob->o_ac -= (rnd(2) + 1);
@@ -1077,7 +1074,7 @@ coord *cp;
 		    sch = mvwinch(cw, y, x);	/* What's seen */
 		    rch = mvinch(y, x);	/* What's really there */
 		    switch (rch) {
-			when DOOR:
+			case DOOR:
 			case SECRETDOOR:
 			case STAIRS:
 			case TRAPDOOR:
@@ -1102,7 +1099,7 @@ coord *cp;
 		    }
 		    /* Take care of our magic bookkeeping. */
 		    switch (sch) {
-			when MAGIC:
+			case MAGIC:
 			case BMAGIC:
 			case CMAGIC:
 			    ch = sch;
@@ -1131,7 +1128,7 @@ register struct room *rp;
     /* Is it lit by fire light? */
     if (rp->r_flags & HASFIRE) {
 	switch (levtype) {
-	    when MAZELEV:
+	    case MAZELEV:
 		/* See if a fire creature is in line of sight */
 		for (fire_item = rp->r_fires; fire_item != NULL;
 		     fire_item = next(fire_item)) {
@@ -1307,7 +1304,7 @@ register int y, x;
     }
 
     switch (selection) {
-	when '1': ch = TRAPDOOR;
+	case '1': ch = TRAPDOOR;
 	when '2': ch = BEARTRAP;
 	when '3': ch = SLEEPTRAP;
 	when '4': ch = ARROWTRAP;

@@ -1,15 +1,14 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * maze
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
+#include <stdlib.h>
 #include "curses.h"
 #include "rogue.h"
 
@@ -17,20 +16,25 @@ struct cell {
 	char y_pos;
 	char x_pos;
 };
+
 struct bordercells {
 	char num_pos;		/* number of frontier cells next to you */
 	struct cell conn[4];	/* the y,x position of above cell */
-} border;
+} tborder;
 
-
-
+#undef border
+#define border tborder
 
 static char	*frontier, 
 		*bits;
-static int	lines, 
-		cols;
+static int	tlines, 
+		tcols;
 char		*moffset(), 
 		*foffset();
+#undef lines
+#undef cols
+#define lines tlines
+#define cols tcols
 
 
 /*
@@ -250,7 +254,7 @@ int y, x;
 
     /* If we are standing in a wall, we can see a bit more */
     switch (ch = winat(hero.y, hero.x)) {
-	when '|':
+	case '|':
 	case '-':
 	case WALL:
 	case SECRETDOOR:
@@ -287,7 +291,7 @@ int y, x;
 	if (row) {
 	    /* See if above us it okay first */
 	    switch (winat(ycheck, start)) {
-		when '|':
+		case '|':
 		case '-':
 		case WALL:
 		case DOOR:
@@ -302,7 +306,7 @@ int y, x;
 	else {
 	    /* See if above us it okay first */
 	    switch (winat(start, xcheck)) {
-		when '|':
+		case '|':
 		case '-':
 		case WALL:
 		case DOOR:

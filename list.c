@@ -1,20 +1,19 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Functions for dealing with linked lists of goodies
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdlib.h>
+#include <unistd.h>
 #include "curses.h"
 #include "rogue.h"
 
@@ -175,7 +174,7 @@ new(size)
 int size;
 {
     register char *space = ALLOC(size);
-    static errbuf[LINELEN];
+    static char errbuf[LINELEN];
 
     if (space == NULL) {
 	sprintf(errbuf,"Rogue ran out of memory (used = %d, wanted = %d).",

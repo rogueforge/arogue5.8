@@ -1,18 +1,16 @@
-
-#
-#      Copyright (c) 1984, 1985 AT&T
-#      All Rights Reserved
-#
-#      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
-#      CODE OF AT&T.
-#      The copyright notice above does not 
-#      evidence any actual or intended
-#      publication of such source code.
-#
 #
 # Makefile for rogue
 #
-
+# Advanced Rogue
+# Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+# All rights reserved.
+#
+# Based on "Rogue: Exploring the Dungeons of Doom"
+# Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+# All rights reserved.
+#
+# See the file LICENSE.TXT for full copyright and licensing information.
+#
 
 HDRS=	rogue.h
 OBJS=	vers.o		\
@@ -49,7 +47,8 @@ OBJS=	vers.o		\
 	util.o		\
 	weapons.o	\
 	wizard.o	\
-	rogue.o	
+	rogue.o		\
+	xcrypt.o
 
 CFILES=	vers.c		\
 	wear.c		\
@@ -85,11 +84,12 @@ CFILES=	vers.c		\
 	util.c		\
 	weapons.c	\
 	wizard.c	\
-	rogue.c	
+	rogue.c		\
+	xcrypt.c
 
-
-CFLAGS= -c -O -DUSG5_2
-LDFLAGS= 	# For VAXes
+CC=gcc
+CFLAGS= -g -c
+LDFLAGS= -g 	# For VAXes
 
 a.out: $(HDRS) $(OBJS)
 	     $(CC) $(LDFLAGS) $(OBJS) -lcurses 

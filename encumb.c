@@ -1,18 +1,11 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Stuff to do with encumberence
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -118,7 +111,7 @@ totalenc()
 
 	wtotal = NORMENCB + playenc();
 	switch(hungry_state) {
-		case F_OK:
+		case F_OKAY:
 		case F_HUNGRY:	;			/* no change */
 		when F_WEAK:	wtotal -= wtotal / 10;	/* 10% off weak */
 		when F_FAINT:	wtotal /= 2;		/* 50% off faint */
@@ -152,7 +145,7 @@ wghtchk()
 	    msg("Your pack is too heavy for you");
 	    do {
 		dropchk = drop(NULL);
-		if(dropchk == NULL) {
+		if(dropchk == FALSE) {
 		    mpos = 0;
 		    msg("You must drop something");
 		}

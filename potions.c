@@ -1,17 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Function(s) for dealing with potions
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -225,7 +223,7 @@ short who;
     msg("You suddenly feel less skillful.");
     pstats.s_exp /= 2;
     switch (player.t_ctype) {
-	when C_FIGHTER:	nsides = HIT_FIGHTER;
+	case C_FIGHTER:	nsides = HIT_FIGHTER;
 	when C_MAGICIAN:nsides = HIT_MAGICIAN;
 	when C_CLERIC:	nsides = HIT_CLERIC;
 	when C_THIEF:	nsides = HIT_THIEF;
@@ -282,7 +280,7 @@ bool is_potion;
 
     switch(which)
     {
-	when P_CLEAR:
+	case P_CLEAR:
 	    if (cursed) {
 		if (off(player, ISCLEAR))
 		{
@@ -308,7 +306,7 @@ bool is_potion;
 		    else {  /* If we have a fuse lengthen it, else we
 			     * are permanently clear.
 			     */
-		        if (find_slot(unclrhead) == NULL)
+		        if (find_slot(unclrhead) == FALSE)
 			    msg("Your blue aura continues to glow strongly.");
 			else {
 			    lengthen(unclrhead, CLRDURATION);
@@ -378,7 +376,7 @@ bool is_potion;
 		    if (rnd(100) < 10) 
 			add_const(cursed);
 		    else switch (ctype) {
-			when C_FIGHTER: add_strength(cursed);
+			case C_FIGHTER: add_strength(cursed);
 			when C_MAGICIAN: add_intelligence(cursed);
 			when C_CLERIC:	add_wisdom(cursed);
 			when C_THIEF:	add_dexterity(cursed);
@@ -488,7 +486,7 @@ bool is_potion;
 		    fuse(unsee, 0, blessed ? SEEDURATION*3 :SEEDURATION, AFTER);
 		    light(&hero);
 		}
-		else if (find_slot(unsee) != NULL)
+		else if (find_slot(unsee) != FALSE)
 		    lengthen(unsee, blessed ? SEEDURATION*3 : SEEDURATION);
 		sight();
 	    }
@@ -602,8 +600,8 @@ bool is_potion;
     else if (is_potion && 
 	     !p_know[which] && 
 	     askme &&
-	     (obj->o_flags & ISKNOW) == NULL &&
-	     (obj->o_flags & ISPOST) == NULL &&
+	     (obj->o_flags & ISKNOW) == 0 &&
+	     (obj->o_flags & ISPOST) == 0 &&
 	     p_guess[which] == NULL)
     {
 	msg(terse ? "Call it: " : "What do you want to call it? ");

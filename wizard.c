@@ -1,19 +1,16 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-
-/*
  * Special wizard commands (some of which are also non-wizard commands
  * under strange circumstances)
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -246,9 +243,9 @@ int which_item, which_type;
 		obj->o_flags |= ISBLESSED;
 	    m_know[wh] = TRUE;
 	    switch(wh) {
-		when MM_JUG:
+		case MM_JUG:
 		    switch(rnd(9)) {
-			when 0: obj->o_ac = P_PHASE;
+			case 0: obj->o_ac = P_PHASE;
 			when 1: obj->o_ac = P_CLEAR;
 			when 2: obj->o_ac = P_SEEINVIS;
 			when 3: obj->o_ac = P_HEALING;
@@ -435,7 +432,7 @@ get_monst:
 passwd()
 {
     register char *sp, c;
-    char buf[LINELEN], *crypt();
+    char buf[LINELEN], *xcrypt();
 
     msg("Wizard's Password:");
     mpos = 0;
@@ -447,7 +444,7 @@ passwd()
 #ifdef USG5_0
 	if (c == _tty.c_cc[VKILL])
 #endif
-#ifdef USG5_2
+#if !defined(BSD) && !defined(USG5_0)
 	if (c == killchar())
 #endif
 	    sp = buf;
@@ -457,7 +454,7 @@ passwd()
 #ifdef USG5_0
 	else if (c == _tty.c_cc[VERASE] && sp > buf)
 #endif
-#ifdef USG5_2
+#if !defined(BSD) && !defined(USG5_0)
 	else if (c == erasechar() && sp > buf)
 #endif
 	    sp--;
@@ -466,7 +463,7 @@ passwd()
     if (sp == buf)
 	return FALSE;
     *sp = '\0';
-    return (strcmp(PASSWD, crypt(buf, "Si")) == 0);
+    return (strcmp(PASSWD, xcrypt(buf, "Si")) == 0);
 }
 
 
@@ -534,7 +531,7 @@ teleport()
 
     count = 0;
     running = FALSE;
-#ifdef USG5_2
+#if !defined(BSD) && !defined(USG5_0)
     flushinp();
 #else
     flushout();
@@ -561,7 +558,7 @@ struct linked_list *what;
 	item = what;
     obj = OBJPTR(item);
     switch (obj->o_type) {
-        when SCROLL:
+        case SCROLL:
 	    s_know[obj->o_which] = TRUE;
 	    if (s_guess[obj->o_which]) {
 		free(s_guess[obj->o_which]);

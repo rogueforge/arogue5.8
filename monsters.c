@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * File with various monster functions in it
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -360,7 +357,7 @@ bool max_monster;
 	    mch = (OBJPTR(tp->t_pack))->o_type;
 	else
 	    switch (rnd(10)) {
-		when 0: mch = GOLD;
+		case 0: mch = GOLD;
 		when 1: mch = POTION;
 		when 2: mch = SCROLL;
 		when 3: mch = FOOD;
@@ -592,9 +589,9 @@ register struct thing *tp;
 		selection[i].worth = m_magic[selection[i].which].mi_worth;
 
 		switch (selection[i].which) {
-		when MM_JUG:
+		case MM_JUG:
 		    switch(rnd(9)) {
-			when 0: selection[i].plus1 = P_PHASE;
+			case 0: selection[i].plus1 = P_PHASE;
 			when 1: selection[i].plus1 = P_CLEAR;
 			when 2: selection[i].plus1 = P_SEEINVIS;
 			when 3: selection[i].plus1 = P_HEALING;
@@ -655,7 +652,7 @@ register struct thing *tp;
 	waddch(hw, (char) ((int) 'a' + i));
 	waddstr(hw, "] ");
 	switch (goods) {
-	    when ARMOR:
+	    case ARMOR:
 		waddstr(hw, "Some ");
 	    when WEAPON:
 		if (selection[i].count == 1)
@@ -715,7 +712,7 @@ register struct thing *tp;
     }
     /* If a stick or ring, let player know the type */
     switch (goods) {
-	when RING:  r_know[selection[which_item].which] = TRUE;
+	case RING:  r_know[selection[which_item].which] = TRUE;
 	when POTION:p_know[selection[which_item].which] = TRUE;
 	when SCROLL:s_know[selection[which_item].which] = TRUE;
 	when STICK: ws_know[selection[which_item].which] = TRUE;
@@ -792,7 +789,7 @@ int y, x;
 	rnd(100) > 33							&& 
 	(!is_stealth(&player) || (on(*tp, ISUNIQUE) && rnd(100) > 95))	&&
 	(off(player, ISINVIS) || on(*tp, CANSEE))			||
-	(trp->r_flags & ISTREAS)) {
+	(trp != NULL && (trp->r_flags & ISTREAS))) {
 	tp->t_dest = &hero;
 	turn_on(*tp, ISRUN);
 	turn_off(*tp, ISDISGUISE);
@@ -816,7 +813,7 @@ int y, x;
 	turn_off(*tp, CANSUMMON);
 	helpname = monsters[tp->t_index].m_typesum;
 	for (which=1; which<NUMMONST; which++) {
-	     if (strcmp(helpname, monsters[which].m_name) == NULL)
+	     if (strcmp(helpname, monsters[which].m_name) == 0)
 		 break;
 	}
 	if (which >= NUMMONST)

@@ -1,21 +1,19 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * save and restore routines
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
+#include <errno.h>
 #include <ctype.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -32,9 +30,8 @@
 
 typedef struct stat STAT;
 
-extern char *sys_errlist[], version[], encstr[];
+extern char version[], encstr[];
 /* extern bool _endwin; */
-extern int errno;
 
 char *sbrk();
 
@@ -80,7 +77,7 @@ save_game()
 	strcpy(file_name, buf);
 gotfile:
 	if ((savef = fopen(file_name, "w")) == NULL)
-	    msg(sys_errlist[errno]);	/* fake perror() */
+	    msg(strerror(errno));	/* fake perror() */
     } while (savef == NULL);
 
     /*
@@ -99,7 +96,8 @@ gotfile:
  * automatically save a file.  This is used if a HUP signal is
  * recieved
  */
-auto_save()
+void
+auto_save(int a)
 {
     register FILE *savef;
     register int i;
@@ -164,7 +162,7 @@ char **envp;
 
     fstat(inf, &sbuf2);
     fflush(stdout);
-    brk(version + sbuf2.st_size);
+    sbrk( sbuf2.st_size - ((char *)sbrk(0) - version) );
     lseek(inf, 0L, 0);
     ENCREAD(version, (unsigned int) sbuf2.st_size, inf);
 
@@ -177,28 +175,9 @@ char **envp;
     /*
      * Set the new terminal and make sure we aren't going to a smaller screen.
      */
-#ifndef USG5_2
-    /* Set columns and lines to 0 so that setterm() will reset the values */
-    COLS = 0;
-    LINES = 0;
 
-    if ((newterm = getenv("TERM")) == NULL ||
-	setterm(newterm) == ERR) {
-	printf("Bad or missing terminal type.\n");
-	return FALSE;
-    }
-#endif
-/* 
- * this code should work but does not because of curses bug 
- * curses fails to turn echo off
- */
-#if 0	
-    if ((newterm = getenv("TERM")) == NULL) {
-	printf("Bad or missing terminal type.\n");
-	return FALSE;
-    }
-    restartterm(newterm, 1, 0);
-#endif
+    initscr();
+   
     if (COLS < oldcol || LINES < oldline) {
 	printf("Cannot restart the game on a smaller screen.\n");
 	return FALSE;

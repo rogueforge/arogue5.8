@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Read and execute the user commands
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -152,7 +149,7 @@ command()
 
 	    /* Perform the action */
 	    switch (ch) {
-		when 'f':
+		case 'f':
 		    if (!on(player, ISBLIND))
 		    {
 			door_stop = TRUE;
@@ -178,7 +175,7 @@ command()
 		count--;
 	    switch (ch)
 	    {
-		when '!' : shell();
+		case '!' : shell();
 		when 'h' : do_move(0, -1);
 		when 'j' : do_move(1, 0);
 		when 'k' : do_move(-1, 0);
@@ -218,8 +215,8 @@ command()
 		when '<' : after = FALSE; u_level();
 		when '?' : after = FALSE; help();
 		when '/' : after = FALSE; identify();
-		when CTRL(U) : use_mm(-1);
-		when CTRL(T) :
+		when CTRL('U') : use_mm(-1);
+		when CTRL('T') :
 		    if (get_dir()) steal();
 		    else after = FALSE;
 		when 'D' : dip_it();
@@ -237,9 +234,9 @@ command()
 		when 'v' : after = FALSE;
 			   msg("Advanced Rogue Version %s.",
 				release);
-		when CTRL(L) : after = FALSE; clearok(curscr, TRUE);
+		when CTRL('L') : after = FALSE; clearok(curscr, TRUE);
 				touchwin(cw); /* MMMMMMMMMM */
-		when CTRL(R) : after = FALSE; msg(huh);
+		when CTRL('R') : after = FALSE; msg(huh);
 		when 'S' : 
 		    after = FALSE;
 		    if (save_game())
@@ -252,7 +249,7 @@ command()
 		when '.' : ;			/* Rest command */
 		when ' ' : after = FALSE;	/* Do Nothing */
 #ifdef WIZARD
-		when CTRL(P) :
+		when CTRL('P') :
 		    after = FALSE;
 		    if (wizard)
 		    {
@@ -292,22 +289,22 @@ command()
 #ifdef WIZARD
 		    if (wizard) switch (ch)
 		    {
-			when 'M' : create_obj(TRUE, 0, 0);
-			when CTRL(W) : wanderer();
-			when CTRL(I) : inventory(lvl_obj, ALL);
-			when CTRL(Z) : whatis(NULL);
-			when CTRL(D) : level++; new_level(NORMLEV);
-			when CTRL(F) : overlay(stdscr,cw);
-			when CTRL(X) : overlay(mw,cw);
-			when CTRL(J) : teleport();
-			when CTRL(E) : sprintf(outstring,"food left: %d\tfood level: %d", 
+			case 'M' : create_obj(TRUE, 0, 0);
+			when CTRL('W') : wanderer();
+			when CTRL('I') : inventory(lvl_obj, ALL);
+			when CTRL('Z') : whatis(NULL);
+			when CTRL('D') : level++; new_level(NORMLEV);
+			when CTRL('F') : overlay(stdscr,cw);
+			when CTRL('X') : overlay(mw,cw);
+			when CTRL('J') : teleport();
+			when CTRL('E') : sprintf(outstring,"food left: %d\tfood level: %d", 
 						food_left, foodlev);
 				       msg(outstring);
-			when CTRL(A) : activity();
-			when CTRL(C) : 
+			when CTRL('A') : activity();
+			when CTRL('C') : 
 			{
 			    int tlev;
-			    prbuf[0] = NULL;
+			    prbuf[0] = '\0';
 			    msg("Which level? ");
 			    if(get_str(prbuf,cw) == NORM) {
 				tlev = atoi(prbuf);
@@ -330,13 +327,13 @@ command()
 				new_level(levtype);
 			    }
 			}
-			when CTRL(N) :
+			when CTRL('N') :
 			{
 			    if ((item=get_item(pack, "charge", STICK)) != NULL){
 				(OBJPTR(item))->o_charges=10000;
 			    }
 			}
-			when CTRL(H) :
+			when CTRL('H') :
 			{
 			    register int i;
 			    register struct object *obj;
@@ -431,7 +428,9 @@ command()
  *	Have player make certain, then exit.
  */
 
-quit()
+void
+quit(sig)
+int sig;
 {
     /*
      * Reset the signal in case we got here via an interrupt
@@ -467,6 +466,7 @@ quit()
  *	killed by a program bug instead of voluntarily.
  */
 
+void
 bugkill(sig)
 int sig;
 {
@@ -853,8 +853,7 @@ shell()
     }
     else
     {
-	int endit();
-	int (*int_value)(),
+	void (*int_value)(),
 	    (*quit_value)();
 
 	int_value = signal(SIGINT, SIG_IGN);
@@ -894,7 +893,7 @@ bool mark;
     obj = OBJPTR(item);
     switch (obj->o_type)
     {
-	when RING:
+	case RING:
 	    guess = r_guess;
 	    know = r_know;
 	    elsewise = (r_guess[obj->o_which] != NULL ?

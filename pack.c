@@ -1,23 +1,22 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * Routines to deal with the pack
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
 
 char outstring[512];	/* ridiculously long string for use with msg */
-/*
- * Routines to deal with the pack
- */
 
 /*
  * add_pack:
@@ -244,7 +243,7 @@ picked_up:
     if (obj->o_type == RELIC) {
 	cur_relic[obj->o_which]++;	/* Note that we have it */
 	switch (obj->o_which) {
-	    when HEIL_ANKH:
+	    case HEIL_ANKH:
 		msg("The ankh welds itself into your hand.");
 
 	    /* A cloak must be worn. */
@@ -673,13 +672,13 @@ register int type;
 	return (TRUE);
 
     switch (type) {
-	when ALL:
+	case ALL:
 	    return (TRUE);
 	when ZAPPABLE:
 	    if (obj->o_type == STICK) return (TRUE);
 	    if (obj->o_type == RELIC)
 		switch (obj->o_which) {
-		    when MING_STAFF:
+		    case MING_STAFF:
 		    case ASMO_ROD:
 		    case ORCUS_WAND:
 			return (TRUE);
@@ -696,9 +695,9 @@ register int type;
 	    else if (type == REMOVABLE && !current) return (FALSE);
 
 	    switch (obj->o_type) {
-		when RELIC:
+		case RELIC:
 		    switch (obj->o_which) {
-			when HEIL_ANKH:
+			case HEIL_ANKH:
 			case EMORI_CLOAK:
 			    return (TRUE);
 		    }
@@ -733,12 +732,12 @@ register int type;
 	    }
 	when WIELDABLE:
 	    switch (obj->o_type) {
-		when STICK:
+		case STICK:
 		case WEAPON:
 		    return(TRUE);
 		when RELIC:
 		    switch (obj->o_which) {
-			when MUSTY_DAGGER:
+			case MUSTY_DAGGER:
 			case HRUGGEK_MSTAR:
 			case YEENOGHU_FLAIL:
 			case MING_STAFF:
@@ -752,7 +751,7 @@ register int type;
 		return (TRUE);
 	    if (obj->o_type == MM) {
 	      switch (obj->o_which) {
-		when MM_JUG:
+		case MM_JUG:
 		    /* Can still identify a jug if we don't know the potion */
 		    if (obj->o_ac != JUG_EMPTY && !p_know[obj->o_ac])
 			return (TRUE);
@@ -776,7 +775,7 @@ register int type;
 	    }
 	    else if (obj->o_type == RELIC) {
 		switch (obj->o_which) {
-		    when EMORI_CLOAK:
+		    case EMORI_CLOAK:
 		    case BRIAN_MANDOLIN:
 		    case HEIL_ANKH:
 		    case YENDOR_AMULET:
@@ -786,7 +785,7 @@ register int type;
 	    }
 	when PROTECTABLE:
 	    switch (obj->o_type) {
-		when WEAPON:
+		case WEAPON:
 		    if ((obj->o_flags & ISMETAL) == 0) return (FALSE);
 
 		    /* Fall through */
@@ -953,7 +952,7 @@ int chance;
 
 	/* Only choose an appropriate type of weapon */
 	switch (rnd(11)) {
-	    when 0: type = DAGGER;
+	    case 0: type = DAGGER;
 	    when 1: type = BATTLEAXE;
 	    when 2: type = MACE;
 	    when 3: type = SWORD;

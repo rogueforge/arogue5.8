@@ -1,26 +1,25 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * File for the fun ends
+ * Death or a total win
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
 /* Print flags for scoring */
 #define REALLIFE 1	/* Print out machine and logname */
 #define EDITSCORE 2	/* Edit the current score file */
 #define ADDSCORE 3	/* Add a new score */
 
-/*
- * File for the fun ends
- * Death or a total win
- *
- */
-
+#include <stdio.h>
+#include <stdlib.h>
 #include "curses.h"
 #ifdef BSD
 #include <sys/time.h>
@@ -86,11 +85,10 @@ char	*killname();
 
 
 void
-byebye()
+byebye(sig)
+int sig;
 {
-    extern bool _endwin;
-
-    if (!_endwin) {
+    if (!isendwin()) {
         clear();
 	endwin();
     }
@@ -124,7 +122,7 @@ register short monst;
     mvaddstr(15, 28-((strlen(buf)+1)/2), buf);
     killer = killname(monst);
     mvaddstr(17, 28-((strlen(killer)+1)/2), killer);
-    mvaddstr(18, 28, (sprintf(prbuf, "%2d", lt->tm_year), prbuf));
+    mvaddstr(18, 26, (sprintf(prbuf, "%4d", 1900+lt->tm_year), prbuf));
     move(LINES-1, 0);
     refresh();
     score(pstats.s_exp, KILLED, monst);
@@ -174,7 +172,7 @@ score(amount, flags, monst)
 unsigned long amount;
 short monst;
 {
-    static struct sc_ent top_ten[NUMSCORE] = 0;
+    static struct sc_ent top_ten[NUMSCORE];
     register struct sc_ent *scp;
     register int i;
     register struct sc_ent *sc2;
@@ -193,9 +191,8 @@ short monst;
 	"A total winner",
 	"somehow left",
     };
-    int	endit();
     char *packend;
-
+    memset(top_ten,0,sizeof(top_ten));
     signal(SIGINT, byebye);
     if (flags != WINNER && flags != SCOREIT && flags != UPDATE) {
 	if (flags == CHICKEN)
@@ -204,7 +201,7 @@ short monst;
 	    packend = "at your untimely demise";
 	mvaddstr(LINES - 1, 0, retstr);
 	refresh();
-	gets(prbuf);
+	wgetnstr(cw,prbuf,80);
 	showpack(packend);
     }
     purse = 0;	/* Steal all the gold */
@@ -218,7 +215,7 @@ short monst;
        printf("\nCannot open score_file.\n");  /* GJB */
        return;
     }
-    outf = fdopen(fd, "w");
+    outf = (FILE *) fdopen(fd, "w");
 
 #ifndef SYSTEM
     /* Get this system's name */
@@ -254,7 +251,7 @@ short monst;
 	mvaddstr(LINES - 1, 0, retstr);
 	refresh();
 	fflush(stdout);
-	gets(prbuf);
+	wgetnstr(cw,prbuf,80);
     }
 
     /* Check for special options */
@@ -326,7 +323,6 @@ short monst;
 	    if (prflags == ADDSCORE) {	/* Overlay characteristic by new ones */
 	 	char buffer[80];
 		int atoi();
-		unsigned long atol();
 
 		clear();
 		mvaddstr(1, 0, "Score: ");
@@ -519,9 +515,9 @@ short monst;
 	for (scp = top_ten; scp < &top_ten[NUMSCORE]; scp++) {
 	    char *class;
 
-	    if (scp->sc_score != NULL) {
+	    if (scp->sc_score != 0) {
 		switch (scp->sc_ctype) {
-		    when C_FIGHTER:	class = "fighter";
+		    case C_FIGHTER:	class = "fighter";
 		    when C_MAGICIAN:	class = "magician";
 		    when C_CLERIC:	class = "cleric";
 		    when C_THIEF:	class = "thief";
@@ -555,7 +551,7 @@ short monst;
 		if (prflags == EDITSCORE)
 		{
 		    fflush(stdout);
-		    gets(prbuf);
+		    fgets(prbuf,80,stdin);
 		    printf("\n");
 		    if (prbuf[0] == 'd') {
 			for (sc2 = scp; sc2 < &top_ten[NUMSCORE-1]; sc2++)
@@ -570,7 +566,7 @@ short monst;
 		    }
 		    else if (prbuf[0] == 'e') {
 			printf("Death type: ");
-			gets(prbuf);
+			fgets(prbuf,80,stdin);
 			if (prbuf[0] == 'M' || prbuf[0] == 'm')
 			    scp->sc_monster = makemonster(FALSE);
 			else scp->sc_monster = getdeath();
@@ -581,7 +577,7 @@ short monst;
 		else printf("\n");
 	    }
 	}
-/*	if (prflags == EDITSCORE) endwin();	/* End editing windowing */
+/*	if (prflags == EDITSCORE) endwin(); */	/* End editing windowing */
     }
     fseek(outf, 0L, 0);
     /*
@@ -763,7 +759,7 @@ total_winner()
     addstr("Dungeons of Doom alive.  You journey home and sell all your loot at\n");
     addstr("a great profit and are appointed leader of a ");
     switch (player.t_ctype) {
-	when C_MAGICIAN:addstr("magic user's guild.\n");
+	case C_MAGICIAN:addstr("magic user's guild.\n");
 	when C_FIGHTER:	addstr("fighters guild.\n");
 	when C_CLERIC:	addstr("monastery.\n");
 	when C_THIEF:	addstr("thief's guild.\n");
@@ -779,7 +775,7 @@ total_winner()
     {
 	obj = OBJPTR(item);
 	worth = get_worth(obj);
-	if (obj->o_group == NULL)
+	if (obj->o_group == 0)
 	    worth *= obj->o_count;
 	whatis(item);
 	mvprintw(c - 'a' + 1, 0, "%c) %6d  %s", c, worth, inv_name(obj, FALSE));

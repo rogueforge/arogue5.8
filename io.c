@@ -1,17 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Various input/output functions
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -23,7 +21,7 @@
  *	Display a message at the top of the screen.
  */
 
-static unsigned char msgbuf[BUFSIZ];
+static char msgbuf[BUFSIZ];
 static int newpos = 0;
 
 /*VARARGS1*/
@@ -85,7 +83,7 @@ char *fmt;
 char *args;
 {
 
-    unsigned char newmsg[BUFSIZ];	/* make it ridiculously long */
+    char newmsg[BUFSIZ];	/* make it ridiculously long */
     /*
      * Do the sprintf into newmsg and append to msgbuf
      */
@@ -114,7 +112,7 @@ register struct thing *flgptr;
 
     switch (ch)
     {
-	when ' ':
+	case ' ':
 	case '|':
 	case '-':
 	case SECRETDOOR:
@@ -169,9 +167,7 @@ readchar()
     char c;
 
     fflush(stdout);
-    while (read(0, &c, 1) < 0)
-	continue;
-    return (c & 0177);
+    return( wgetch(cw) );
 }
 
 #if USG5_0
@@ -312,7 +308,7 @@ line_two:
     mvwaddstr(cw, LINES - 1, 0, buf);
     switch (hungry_state)
     {
-	when F_OK: ;
+	case F_OKAY: ;
 	when F_HUNGRY:
 	    waddstr(cw, "  Hungry");
 	when F_WEAK:

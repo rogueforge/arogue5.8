@@ -1,19 +1,16 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Contains functions for dealing with things like
  * potions and scrolls
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -52,7 +49,7 @@ bool drop;
     pb = prbuf;
     pb[0] = '\0';
     switch(obj->o_type) {
-	when SCROLL:
+	case SCROLL:
 	    if (obj->o_count == 1)
 		 sprintf(pb, "A %sscroll ", blesscurse(obj->o_flags));
 	    else
@@ -165,7 +162,7 @@ bool drop;
 	    if (obj->o_flags & ISKNOW)
 		strcpy(pb, rel_magic[obj->o_which].mi_name);
 	    else switch(obj->o_which) {
-		when MUSTY_DAGGER:
+		case MUSTY_DAGGER:
 		    strcpy(pb, "Two very fine daggers marked MDDE");
 		when EMORI_CLOAK:
 		    strcpy(pb, "A silk cloak");
@@ -193,7 +190,7 @@ bool drop;
 
 	    /* Take care of wielding and wearing */
 	    switch (obj->o_which) {
-		when EMORI_CLOAK:
+		case EMORI_CLOAK:
 		    if (cur_armor == NULL && cur_misc[WEAR_CLOAK] == NULL)
 			strcat(pb, " (being worn)");
 		when HEIL_ANKH:
@@ -302,11 +299,11 @@ weap_name(obj)
 register struct object *obj;
 {
     switch (obj->o_type) {
-	when WEAPON:
+	case WEAPON:
 	    return(weaps[obj->o_which].w_name);
 	when RELIC:
 	    switch (obj->o_which) {
-		when MUSTY_DAGGER:
+		case MUSTY_DAGGER:
 		    return("daggers");
 		when YEENOGHU_FLAIL:
 		    return("flail");
@@ -376,7 +373,7 @@ struct linked_list *item;
     /*
      * Take it out of the pack
      */
-    if (op->o_count >= 2 && op->o_group == NULL)
+    if (op->o_count >= 2 && op->o_group == 0)
     {
 	nobj = new_item(sizeof *op);
 	op->o_count--;
@@ -467,13 +464,13 @@ register struct object *op;
 	}
 
 	switch (op->o_which) {
-	when R_ADDSTR:    save_max = max_stats.s_str;
+	case R_ADDSTR:    save_max = max_stats.s_str;
 			  chg_str(-op->o_ac);
 			  max_stats.s_str = save_max;
 	when R_ADDHIT:    pstats.s_dext -= op->o_ac;
 	when R_ADDINTEL:  pstats.s_intel -= op->o_ac;
 	when R_ADDWISDOM: pstats.s_wisdom -= op->o_ac;
-	when R_SEEINVIS:  if (find_slot(unsee) == NULL) {
+	when R_SEEINVIS:  if (find_slot(unsee) == 0) {
 				turn_off(player, CANSEE);
 				msg("The tingling feeling leaves your eyes");
 			  }
@@ -493,7 +490,7 @@ register struct object *op;
     }
     else if (op->o_type == MM) {
 	switch (op->o_which) {
-	    when MM_ADAPTION:
+	    case MM_ADAPTION:
 		turn_off(player, NOGAS);
 
 	    when MM_STRANGLE:
@@ -561,7 +558,7 @@ int thing_type;
 	j = pick_one(things, NUMTHINGS);	/* not too many.... */
     switch (j)
     {
-	when TYP_POTION:
+	case TYP_POTION:
 	    cur->o_type = POTION;
 	    cur->o_which = pick_one(p_magic, MAXPOTIONS);
 	    cur->o_weight = things[TYP_POTION].mi_wght;
@@ -633,7 +630,7 @@ int thing_type;
 		cur->o_flags |= ISBLESSED;
 	    switch (cur->o_which)
 	    {
-		when R_ADDSTR:
+		case R_ADDSTR:
 		case R_ADDWISDOM:
 		case R_ADDINTEL:
 		case R_PROTECT:
@@ -665,9 +662,9 @@ int thing_type;
 	    else if (blesschance < m_magic[cur->o_which].mi_bless)
 		cur->o_flags |= ISBLESSED;
 	    switch (cur->o_which) {
-		when MM_JUG:
+		case MM_JUG:
 		    switch(rnd(7)) {
-			when 0: cur->o_ac = P_PHASE;
+			case 0: cur->o_ac = P_PHASE;
 			when 1: cur->o_ac = P_CLEAR;
 			when 2: cur->o_ac = P_SEEINVIS;
 			when 3: cur->o_ac = P_HEALING;
@@ -735,7 +732,7 @@ int type, which, hit, damage;
 
     /* Handle special characteristics */
     switch (type) {
-	when WEAPON:
+	case WEAPON:
 	    init_weapon(obj, which);
 	    obj->o_hplus = hit;
 	    obj->o_dplus = damage;
@@ -752,7 +749,7 @@ int type, which, hit, damage;
 	when RING:
 	    obj->o_ac = hit;
 	    switch (obj->o_which) {
-		when R_ADDSTR:
+		case R_ADDSTR:
 		case R_ADDWISDOM:
 		case R_ADDINTEL:
 		case R_PROTECT:

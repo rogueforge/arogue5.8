@@ -1,26 +1,20 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * all sorts of miscellaneous routines
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
 #include "curses.h"
 #include "rogue.h"
 #include <ctype.h>
-
-/*
- * all sorts of miscellaneous routines
- *
- */
-
-
-
 
 /*
  * aggravate:
@@ -124,7 +118,7 @@ bool get_spells;
     }
     if (++i > pstats.s_lvl) {
 	switch (player.t_ctype) {
-	    when C_FIGHTER:	nsides = 10;
+	    case C_FIGHTER:	nsides = 10;
 	    when C_MAGICIAN:	nsides = 4;
 	    when C_CLERIC:	nsides = 8;
 	    when C_THIEF:	nsides = 6;
@@ -279,7 +273,7 @@ eat()
     if ((food_left += HUNGERTIME + rnd(400) - 200) > STOMACHSIZE)
 	food_left = STOMACHSIZE;
     del_pack(item);
-    hungry_state = F_OK;
+    hungry_state = F_OKAY;
     updpack(TRUE);
 }
 
@@ -423,7 +417,7 @@ get_dir()
 	gotit = TRUE;
 	switch (readchar())
 	{
-	    when 'h': case'H': delta.y =  0; delta.x = -1;
+	    case 'h': case'H': delta.y =  0; delta.x = -1;
 	    when 'j': case'J': delta.y =  1; delta.x =  0;
 	    when 'k': case'K': delta.y = -1; delta.x =  0;
 	    when 'l': case'L': delta.y =  0; delta.x =  1;
@@ -471,7 +465,7 @@ register struct object *obj;
     /* Is it a "current" relic? */
     if (obj->o_type == RELIC) {
 	switch (obj->o_which) {
-	    when MUSTY_DAGGER:
+	    case MUSTY_DAGGER:
 	    case EMORI_CLOAK:
 	    case HEIL_ANKH:
 	    case YENDOR_AMULET:
@@ -545,7 +539,7 @@ bool runend;	/* At end of a run -- for mazes */
 
 	    if (do_blank && (y != hero.y || x != hero.x))
 		switch (ch) {
-		    when DOOR:
+		    case DOOR:
 		    case SECRETDOOR:
 		    case PASSAGE:
 		    case STAIRS:
@@ -654,7 +648,7 @@ bool runend;	/* At end of a run -- for mazes */
 	    {
 		switch (runch)
 		{
-		    when 'h':
+		    case 'h':
 			if (x == hero.x + 1)
 			    continue;
 		    when 'j':
@@ -782,7 +776,7 @@ int adj;		/* saving throw adjustment */
     level = who->t_stats.s_lvl;
     need = st_matrix[who->t_ctype][which];
     switch (who->t_ctype) {
-    when C_FIGHTER:
+    case C_FIGHTER:
 	need -= (level-1) / 2;
     when C_MAGICIAN:
 	need -= 2 * (level-1) / 5;
@@ -873,7 +867,7 @@ char ch;
 
     switch (ch)
     {
-	when TRAPDOOR:
+	case TRAPDOOR:
 	    s = terse ? "A trapdoor." : "You found a trapdoor.";
 	when BEARTRAP:
 	    s = terse ? "A beartrap." : "You found a beartrap.";

@@ -1,17 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * This file contains misc functions for dealing with armor
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -67,7 +65,7 @@ wear()
     obj = OBJPTR(item);
 
     switch (obj->o_type) {
-	when ARMOR:
+	case ARMOR:
 	    if (cur_armor != NULL) {
 		addmsg("You are already wearing armor");
 		if (!terse) addmsg(".  You'll have to take it off first.");
@@ -102,7 +100,7 @@ wear()
 	     * when wearing the boots of elvenkind the player will not
 	     * set off any traps
 	     */
-	    when MM_ELF_BOOTS:
+	    case MM_ELF_BOOTS:
 		if (cur_misc[WEAR_BOOTS] != NULL)
 		    msg("already wearing a pair of boots");
 		else {
@@ -227,7 +225,7 @@ wear()
 	    }
 	    else if (!m_know[obj->o_which] && 
 		     askme &&
-		     (obj->o_flags & ISKNOW) == NULL &&
+		     (obj->o_flags & ISKNOW) == 0 &&
 		     m_guess[obj->o_which] == NULL) {
 		msg(terse ? "Call it: " : "What do you want to call it? ");
 		if (get_str(buf, cw) == NORM) {

@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Rogue definitions and variable declarations
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #ifdef BSD
@@ -28,6 +25,8 @@ extern char toupper();
 #else
 #define exfork fork	/* Standard fork with no paging available */
 #endif
+
+#define reg	register	/* register abbr.	*/
 
 /*
  * Maximum number of different things
@@ -78,7 +77,7 @@ extern char toupper();
  * stuff to do with encumberance
  */
 #define NORMENCB	1500	/* normal encumberance */
-#define F_OK		 0	/* have plenty of food in stomach */
+#define F_OKAY		 0	/* have plenty of food in stomach */
 #define F_HUNGRY	 1	/* player is hungry */
 #define F_WEAK		 2	/* weak from lack of food */
 #define F_FAINT		 3	/* fainting from lack of food */
@@ -179,6 +178,8 @@ extern char toupper();
 #define detach(a, b) _detach(&a, b)
 #define o_free_list(a) _o_free_list(&a)
 #define t_free_list(a) _t_free_list(&a)
+#undef max
+#undef min
 #define max(a, b) ((a) > (b) ? (a) : (b))
 #define min(a, b) ((a) < (b) ? (a) : (b))
 #define on(thing, flag) \
@@ -190,9 +191,8 @@ extern char toupper();
 #define turn_off(thing, flag) \
     ((thing).t_flags[(flag >> FLAGSHIFT) & FLAGINDEX] &= ~flag)
 
-#ifndef BSD
-#define CTRL(ch) ('ch' & 037)
-#endif
+#undef CTRL
+#define CTRL(ch) (ch & 037)
 
 #define ALLOC(x) malloc((unsigned int) x)
 #define FREE(x) free((char *) x)
@@ -941,14 +941,15 @@ struct object		*wield_weap();
 struct room		*roomin();
 struct trap		*trap_at();
 
-int sprintf();
-char	*malloc(), *getenv(), *tr_name(), *new(), 
-	*vowelstr(), *inv_name(), *strcpy(), *strcat(), *sbrk(), *brk(),
-	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name();
+char	*getenv(), *tr_name(), *new(), 
+	*vowelstr(), *inv_name(), *strcpy(), *strcat(),
+	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name(),
+	*weap_name(), *misc_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
 short	randmonster(), id_monst();
-int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
-	doctor(), runners(), swander(), tstp(), unconfuse(), unsee(), fumble(),
+void    quit(), tstp(), auto_save(), bugkill(), endit();
+int	nohaste(), res_strength(),
+	doctor(), runners(), swander(), unconfuse(), unsee(), fumble(),
 	unclrhead(), unphase(), noslow(), rollwand(), stomach(), sight(),
 	unstink(), suffocate(), cure_disease(), un_itch(), shoot_bolt(),
 	appear(), dust_appear(), unchoke(), alchemy(), trap_look(), strangle(),
@@ -956,9 +957,8 @@ int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
 bool	blue_light(), can_blink(), creat_mons(), add_pack(),
 	straight_shot(), maze_view(), lit_room(), get_delta(), save_file(),
 	save_game();
-long	lseek(), check_level();
+long	check_level();
 void	byebye(), genmonsters(), land(), undance();
-
 
 #ifdef CHECKTIME
 int checkout();

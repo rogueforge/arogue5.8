@@ -1,24 +1,20 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * new_level: Dig and draw a new level
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
 #include "curses.h"
 #include "rogue.h"
 #define TERRASAVE 3
-
-/*
- * new_level:
- *	Dig and draw a new level
- *
- */
 
 new_level(ltype)
 LEVTYPE	ltype;		/* designates type of level to create */
@@ -353,7 +349,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 		else ch = (char) rnd(8);
 
 		switch((int) ch) {
-		    when 0: ch = TRAPDOOR;
+		    case 0: ch = TRAPDOOR;
 		    when 1: ch = BEARTRAP;
 		    when 2: ch = SLEEPTRAP;
 		    when 3: ch = ARROWTRAP;

@@ -1,14 +1,15 @@
-/*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+/* 
+ * Rogue
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -48,9 +49,9 @@ char **envp;
     register char *env;
     register struct passwd *pw;
     struct passwd *getpwuid();
-    char *getpass(), *crypt();
-    int quit(), lowtime;
-    long now;
+    char *getpass(), *xcrypt();
+    int lowtime;
+    time_t now;
 
     /* Get player's passwd entry - GJB */
     pw = getpwuid(getuid());
@@ -133,11 +134,7 @@ char **envp;
      * Check to see if he is a wizard
      */
     if (argc >= 2 && argv[1][0] == '\0')
-	if (strcmp(pw->pw_passwd, 
-		   crypt(getpass("Wizard's password: "), pw->pw_passwd)) == 0)
-	/*
-	if (strcmp(PASSWD, crypt(getpass("Wizard's password: "), "Si")) == 0)
-	*/
+	if (strcmp(PASSWD, xcrypt(getpass("Wizard's password: "), "Si")) == 0)
 	{
 	    printf("Hail Mighty Wizard\n");
 	    wizard = TRUE;
@@ -218,8 +215,8 @@ char **envp;
  * endit:
  *	Exit the program abnormally.
  */
-
-endit()
+void
+endit(int a)
 {
     fatal("Ok, if you want to exit that badly, I'll have to allow it\n");
 }
@@ -274,7 +271,8 @@ register int number, sides;
 /*
  * handle stop and start signals
  */
-tstp()
+void
+tstp(int a)
 {
     mvcur(0, COLS - 1, LINES - 1, 0);
     endwin();
@@ -286,7 +284,7 @@ tstp()
     clearok(curscr, TRUE);
     touchwin(cw);
     draw(cw);
-#ifdef USG5_2
+#if !defined(BSD) && !defined(USG5_0)
     flushinp();
 #else
     flushout();
@@ -304,13 +302,17 @@ setup()
     signal(SIGHUP, auto_save);
     signal(SIGILL, bugkill);
     signal(SIGTRAP, bugkill);
+#ifdef SIGIOT
     signal(SIGIOT, bugkill);
+#endif
+#if 0
     signal(SIGEMT, bugkill);
     signal(SIGFPE, bugkill);
     signal(SIGBUS, bugkill);
     signal(SIGSEGV, bugkill);
     signal(SIGSYS, bugkill);
     signal(SIGPIPE, bugkill);
+#endif
     signal(SIGTERM, auto_save);
 #endif
 
@@ -356,7 +358,7 @@ playit()
     after = TRUE;
     while (playing)
 	command();			/* Command execution */
-    endit();
+    endit(0);
 }
 
 #if MAXLOAD|MAXUSERS
@@ -512,7 +514,7 @@ ucount()
  */
 holiday()
 {
-	long now;
+	time_t now;
 	struct tm *localtime();
 	reg struct tm *ntime;
 

@@ -1,17 +1,11 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Anything to do with trading posts
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -67,7 +61,7 @@ buy_it()
 	    ++trader;			/* another transaction */
 	    trans_line();		/* show remaining deals */
 	    curprice = -1;		/* reset stuff */
-	    curpurch[0] = NULL;
+	    curpurch[0] = 0;
 	    whatis (item);		/* identify it after purchase */
 	    (OBJPTR(item))->o_flags &= ~ISPOST; /* turn off ISPOST */
 	    msg("%s", inv_name(OBJPTR(item), TRUE));
@@ -167,7 +161,7 @@ reg struct object *obj;
 		if (wh < MAXMM) {
 		    worth = m_magic[wh].mi_worth;
 		    switch (wh) {
-			when MM_BRACERS:	worth += 40  * obj->o_ac;
+			case MM_BRACERS:	worth += 40  * obj->o_ac;
 			when MM_PROTECT:	worth += 60  * obj->o_ac;
 			when MM_DISP:		/* ac already figured in price*/
 			otherwise:		worth += 20  * obj->o_ac;
@@ -280,7 +274,7 @@ sell_it()
 	    purse += wo;			/* give him his money */
 	    ++trader;				/* another transaction */
 	    wo = obj->o_count;
-	    if (obj->o_group == NULL) 		/* dropped one at a time */
+	    if (obj->o_group == 0) 		/* dropped one at a time */
 		obj->o_count = 1;
 	    msg("Sold %s",inv_name(obj,TRUE));
 	    obj->o_count = wo;

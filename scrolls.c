@@ -1,19 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-
-/*
  * Read a scroll and let it happen
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -157,7 +153,7 @@ bool is_scroll;
 
 
     switch (which) {
-	when S_CONFUSE:
+	case S_CONFUSE:
 	    /*
 	     * Scroll of monster confusion.  Give him that power.
 	     */
@@ -523,10 +519,10 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 		mpos = 0;
 		if (cursed) {
 		    switch(lb->o_type) {	/* ruin it completely */
-			when RING: if (lb->o_ac > 0) {
+			case RING: if (lb->o_ac > 0) {
 				    if (is_current(lb)) {
 					switch (lb->o_which) {
-					    when R_ADDWISDOM: 
+					    case R_ADDWISDOM: 
 						pstats.s_wisdom -= lb->o_ac;
 					    when R_ADDINTEL:  
 						pstats.s_intel -= lb->o_ac;
@@ -606,7 +602,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 		    flags = ISBLESSED;
 		}
 		switch(lb->o_type) {
-		    when RING:
+		    case RING:
 			if (lb->o_ac + howmuch > MAXENCHANT) {
 			    msg("The enchantment doesn't seem to work!");
 			    break;
@@ -617,7 +613,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 			    lb==cur_ring[RIGHT_1] || lb==cur_ring[RIGHT_2] ||
 			    lb==cur_ring[RIGHT_3] || lb==cur_ring[RIGHT_4]) {
 			    switch (lb->o_which) {
-				when R_ADDWISDOM: pstats.s_wisdom += howmuch;
+				case R_ADDWISDOM: pstats.s_wisdom += howmuch;
 				when R_ADDINTEL:  pstats.s_intel += howmuch;
 				when R_ADDSTR:    pstats.s_str += howmuch;
 				when R_ADDHIT:    pstats.s_dext += howmuch;
@@ -698,8 +694,8 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
     else if (is_scroll && 
 	     !s_know[which] && 
 	     askme &&
-	     (obj->o_flags & ISKNOW) == NULL &&
-	     (obj->o_flags & ISPOST) == NULL &&
+	     (obj->o_flags & ISKNOW) == 0 &&
+	     (obj->o_flags & ISPOST) == 0 &&
 	     s_guess[which] == NULL) {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM)

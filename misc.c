@@ -1,22 +1,20 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * routines dealing specifically with miscellaneous magic
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
-
-/*
- * routines dealing specifically with miscellaneous magic
- */
 
 /*
  * See if a monster has some magic it can use.  Use it and return TRUE if so.
@@ -35,7 +33,7 @@ register coord *monst_pos, *defend_pos;
 	obj = OBJPTR(pitem);
 	if (obj->o_type != RELIC) continue;	/* Only care about relics now */
 	switch (obj->o_which) {
-	    when MING_STAFF: {
+	    case MING_STAFF: {
 		static struct object missile = {
 		  MISSILE, {0,0}, "", 0, 0, "0d4 " , NULL, 0, WS_MISSILE, 100, 1
 		};
@@ -53,7 +51,7 @@ register coord *monst_pos, *defend_pos;
 		    char *name;
 
 		    switch (rnd(3)) { /* Select a function */
-			when 0:	   name = "lightning bolt";
+			case 0:	   name = "lightning bolt";
 			when 1:	   name = "flame";
 			otherwise: name = "ice";
 		    }
@@ -170,7 +168,7 @@ register struct linked_list *item;
 		    break;
 		}
 		switch (obj->o_which) {
-		when MM_BEAKER: titem = get_item(pack, "put in", POTION);
+		case MM_BEAKER: titem = get_item(pack, "put in", POTION);
 		when MM_BOOK:   titem = get_item(pack, "put in", SCROLL);
 		}
 		if (titem == NULL)
@@ -187,7 +185,7 @@ register struct linked_list *item;
 		
 	    when '4': 
 		switch (obj->o_which) {
-		when MM_BEAKER: 
+		case MM_BEAKER: 
 		    titem = get_item(obj->contents,"quaff",ALL);
 		    if (titem == NULL)
 			break;
@@ -224,7 +222,7 @@ register struct linked_list *item;
 		wprintw(hw,"[3]\tTake something out of the %s\n",
 			m_magic[obj->o_which].mi_name);
 		switch(obj->o_which) {
-		    when MM_BEAKER: waddstr(hw,"[4]\tQuaff a potion\n");
+		    case MM_BEAKER: waddstr(hw,"[4]\tQuaff a potion\n");
 		    when MM_BOOK:   waddstr(hw,"[4]\tRead a scroll\n");
 		}
 		waddstr(hw,"[ESC]\tLeave this menu\n");
@@ -287,7 +285,7 @@ register struct object *obj;
     if (!(obj->o_flags & ISKNOW))
 	return (m_magic[obj->o_which].mi_name);
     switch (obj->o_which) {
-	when MM_BRACERS:
+	case MM_BRACERS:
 	case MM_PROTECT:
 	    strcat(buf, num(obj->o_ac, 0));
 	    strcat(buf, " ");
@@ -304,7 +302,7 @@ register struct object *obj;
     }
     strcat(buf, m_magic[obj->o_which].mi_name);
     switch (obj->o_which) {
-	when MM_JUG:
+	case MM_JUG:
 	    if (obj->o_ac == JUG_EMPTY)
 		strcat(buf1, " [empty]");
 	    else if (p_know[obj->o_ac])
@@ -334,7 +332,7 @@ register struct object *obj;
 			  obj->o_charges == 1 ? "" : "s");
 	when MM_SKILLS:
 	    switch (obj->o_ac) {
-	    when C_MAGICIAN:	strcpy(buf1, " [magic user]");
+	    case C_MAGICIAN:	strcpy(buf1, " [magic user]");
 	    when C_FIGHTER:	strcpy(buf1, " [fighter]");
 	    when C_CLERIC:	strcpy(buf1, " [cleric]");
 	    when C_THIEF:	strcpy(buf1, " [thief]");
@@ -404,7 +402,7 @@ use_emori()
 
     /* We now must have a selection between 1 and 4 */
     switch (selection) {
-	when '1':	/* Fly */
+	case '1':	/* Fly */
 	    if (on(player, ISFLY)) {
 		extinguish(land);	/* Extinguish in case of potion */
 		msg("%slready flying.", terse ? "A" : "You are a");
@@ -475,7 +473,7 @@ int which;
     if (obj->o_type == RELIC) {		/* An artifact */
 	is_mm = FALSE;
 	switch (obj->o_which) {
-	    when EMORI_CLOAK:
+	    case EMORI_CLOAK:
 		use_emori();
 	    when BRIAN_MANDOLIN:
 		/* Put monsters around us to sleep */
@@ -495,7 +493,7 @@ int which;
 	 * the jug of alchemy manufactures potions when you drink
 	 * the potion it will make another after a while
 	 */
-	when MM_JUG:
+	case MM_JUG:
 	    if (obj->o_ac == JUG_EMPTY) {
 		msg("The jug is empty");
 		break;
@@ -728,7 +726,7 @@ int which;
     else if (is_mm && 
 	     !m_know[which] && 
 	     askme &&
-	     (obj->o_flags & ISKNOW) == NULL &&
+	     (obj->o_flags & ISKNOW) == 0 &&
 	     m_guess[which] == NULL) {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM) {

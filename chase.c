@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Code for one object to chase another
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include <ctype.h>
@@ -224,7 +221,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 
 		    /* Select type of breath */
 		    switch (rnd(10)) {
-		    when 0: breath = "acid";
+		    case 0: breath = "acid";
 			    turn_on(*tp, NOACID);
 		    when 1: breath = "flame";
 			    turn_on(*tp, NOFIRE);
@@ -838,7 +835,7 @@ register struct thing *tp;
     for (pitem=tp->t_pack; pitem; pitem=next(pitem))
 	if ((OBJPTR(pitem))->o_type == WEAPON)
 	    switch ((OBJPTR(pitem))->o_which) {
-		when BOW:	bow = TRUE;
+		case BOW:	bow = TRUE;
 		when CROSSBOW:	crossbow = TRUE;
 		when SLING:	sling = TRUE;
 		when ROCK:	rock = pitem;

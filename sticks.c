@@ -1,18 +1,16 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Functions to implement the various sticks one might find
  * while wandering around the dungeon.
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -40,7 +38,7 @@ int flag;
     cursed = FALSE;
     is_stick = FALSE;
 
-    if (which == NULL) {
+    if (which == 0) {
 	if ((item = get_item(pack, "zap with", ZAPPABLE)) == NULL)
 	    return(FALSE);
 	obj = OBJPTR(item);
@@ -48,14 +46,14 @@ int flag;
 	/* Handle relics specially here */
 	if (obj->o_type == RELIC) {
 	    switch (obj->o_which) {
-		when ORCUS_WAND:
+		case ORCUS_WAND:
 		    msg(nothing);
 		    return(TRUE);
 		when MING_STAFF:
 		    which = WS_MISSILE;
 		when ASMO_ROD:
 		    switch (rnd(3)) {
-			when 0:
+			case 0:
 			    which = WS_ELECT;
 			when 1:
 			    which = WS_COLD;
@@ -105,7 +103,7 @@ int flag;
     }
     if (which == WS_WONDER) {
 	switch (rnd(14)) {
-	    when  0: which = WS_ELECT;
+	    case  0: which = WS_ELECT;
 	    when  1: which = WS_FIRE;
 	    when  2: which = WS_COLD;
 	    when  3: which = WS_POLYMORPH;
@@ -127,7 +125,7 @@ int flag;
     }
 
     switch (which) {
-	when WS_LIGHT:
+	case WS_LIGHT:
 	    /*
 	     * Reddy Kilowat wand.  Light up the room
 	     */
@@ -756,7 +754,7 @@ register struct object *cur;
 	cur->o_hplus = 1;
 	cur->o_dplus = 0;
 	switch (cur->o_which) {
-	    when WS_HIT:
+	    case WS_HIT:
 		cur->o_hplus = 3;
 		cur->o_dplus = 3;
 		cur->o_damage = "2d8";
@@ -771,7 +769,7 @@ register struct object *cur;
 	cur->o_dplus = 0;
 	cur->o_charges = 3 + rnd(5);
 	switch (cur->o_which) {
-	    when WS_HIT:
+	    case WS_HIT:
 		cur->o_hplus = 3;
 		cur->o_dplus = 3;
 		cur->o_damage = "1d8";
@@ -806,7 +804,7 @@ int damage;
     } spotpos[BOLT_LENGTH];
 
     switch (dir.y + dir.x) {
-	when 0: dirch = '/';
+	case 0: dirch = '/';
 	when 1: case -1: dirch = (dir.y == 0 ? '-' : '|');
 	when 2: case -2: dirch = '\\';
     }
