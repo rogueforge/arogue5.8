@@ -2,7 +2,7 @@
  * Functions for dealing with linked lists of goodies
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -13,7 +13,6 @@
  */
 
 #include <stdlib.h>
-#include <unistd.h>
 #include "curses.h"
 #include "rogue.h"
 
@@ -115,7 +114,7 @@ register struct linked_list **ptr;
  */
 
 t_discard(item)
-register struct linked_list *item;
+struct linked_list *item;
 {
     total -= 2;
     FREE(item->l_data);
@@ -178,7 +177,7 @@ int size;
 
     if (space == NULL) {
 	sprintf(errbuf,"Rogue ran out of memory (used = %d, wanted = %d).",
-		sbrk(0), size);
+		md_memused(), size);
 	fatal(errbuf);
     }
     total++;
