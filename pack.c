@@ -2,7 +2,7 @@
  * Routines to deal with the pack
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -255,7 +255,7 @@ picked_up:
 			pstats.s_hpt = -1;
 			msg("The cloak constricts around you.");
 			msg("It draws your life force from you!!! -- More --");
-			wait_for(' ');
+			wait_for(cw,' ');
 			death(D_RELIC);
 		    }
 		}
@@ -268,7 +268,7 @@ picked_up:
 			pstats.s_hpt = -1;
 			msg("The Amulet of Yendor begins pulsing.");
 			msg("It fades away.... -- More --");
-			wait_for(' ');
+			wait_for(cw,' ');
 			death(D_RELIC);
 		    }
 		}
@@ -284,7 +284,7 @@ picked_up:
 			pstats.s_hpt = -1;
 			msg("The artifact forces your weapon into your heart.");
 			msg("It hums with satisfaction. -- More --");
-			wait_for(' ');
+			wait_for(cw,' ');
 			death(D_RELIC);
 		    }
 		}
@@ -374,7 +374,7 @@ register int type;
     {
 	mvwaddstr(hw, LINES-1, 0, spacemsg);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw,' ');
 	clearok(cw, TRUE);
 	touchwin(cw);
     }
@@ -573,12 +573,12 @@ int type;
 
 	    if (purpose) {
 		do {
-		    ch = tolower(readchar());
+		    ch = tolower(wgetch(hw));
 		} until (isalpha(ch) || ch == ESCAPE);
 	    }
 	    else {
 		ch = pack_char(list, OBJPTR(saveitem)); /* Pick a valid item */
-		wait_for(' ');
+		wait_for(hw,' ');
 	    }
 
 	    restscr(cw);		/* redraw orig screen */
@@ -1088,7 +1088,7 @@ register y, x;
 
 	for (;;) {
 	    do {
-		ch = tolower(readchar());
+		ch = tolower(wgetch(hw));
 	    } until (isalpha(ch) || ch == '*' || ch == ESCAPE);
 	    restscr(cw);		/* redraw orig screen */
 	    if (ch == ESCAPE) {
