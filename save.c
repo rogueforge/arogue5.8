@@ -2,7 +2,7 @@
  * save and restore routines
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -13,27 +13,18 @@
  */
 
 #include "curses.h"
+#include <fcntl.h>
 #include <errno.h>
 #include <ctype.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <signal.h>
 #include "rogue.h"
-#ifdef u370
-#define ENCREAD(b,n,fd) read(fd,b,n)
-#define ENCWRITE(b,n,fd) write(fileno(fd),b,n)
-#endif
-#ifndef ENCREAD
-#define ENCREAD encread
-#define ENCWRITE encwrite
-#endif
 
 typedef struct stat STAT;
 
 extern char version[], encstr[];
 /* extern bool _endwin; */
-
-char *sbrk();
 
 STAT sbuf;
 
@@ -74,6 +65,7 @@ save_game()
 	    msg("");
 	    return FALSE;
 	}
+        msg("");
 	strcpy(file_name, buf);
 gotfile:
 	if ((savef = fopen(file_name, "w")) == NULL)
@@ -119,6 +111,9 @@ save_file(savef)
 register FILE *savef;
 {
     register unsigned num_to_write, num_written;
+    int ret;
+    int slines = LINES;
+    int scols  = COLS;
 
     wmove(cw, LINES-1, 0);
     draw(cw);
@@ -126,11 +121,20 @@ register FILE *savef;
     fseek(savef, 0L, 0);
     /* _endwin = TRUE; */
     fstat(fileno(savef), &sbuf);
-    num_to_write = sbrk(0) - version;
-    num_written = ENCWRITE(version, num_to_write, savef);
+
+    encwrite(version,strlen(version)+1,savef);
+    encwrite(&sbuf.st_ino,sizeof(sbuf.st_ino),savef);
+    encwrite(&sbuf.st_dev,sizeof(sbuf.st_dev),savef);
+    encwrite(&sbuf.st_ctime,sizeof(sbuf.st_ctime),savef);
+    encwrite(&sbuf.st_mtime,sizeof(sbuf.st_mtime),savef);
+    encwrite(&slines,sizeof(slines),savef);
+    encwrite(&scols,sizeof(scols),savef);
+    msg("");
+    ret = rs_save_file(savef);
+
     fclose(savef);
-    if (num_to_write == num_written) return(TRUE);
-    else return(FALSE);
+ 
+    return(ret);
 }
 
 restore(file, envp)
@@ -138,7 +142,9 @@ register char *file;
 char **envp;
 {
     register int inf;
+#ifndef _AIX
     extern char **environ;
+#endif
     char buf[LINELEN],
 	 *newterm;		/* For new terminal type */
     STAT sbuf2;
@@ -146,14 +152,17 @@ char **envp;
 
     if (strcmp(file, "-r") == 0)
 	file = file_name;
-    if ((inf = open(file, 0)) < 0)
+
+    if ((inf = open(file, O_RDONLY)) < 0)
     {
 	perror(file);
 	return FALSE;
     }
 
     fflush(stdout);
-    ENCREAD(buf, strlen(version) + 1, inf);
+
+    encread(buf, strlen(version) + 1, inf);
+
     if (strcmp(buf, version) != 0)
     {
 	printf("Sorry, saved game is out of date.\n");
@@ -162,23 +171,26 @@ char **envp;
 
     fstat(inf, &sbuf2);
     fflush(stdout);
-    sbrk( sbuf2.st_size - ((char *)sbrk(0) - version) );
-    lseek(inf, 0L, 0);
-    ENCREAD(version, (unsigned int) sbuf2.st_size, inf);
+
+    encread(&sbuf.st_ino,sizeof(sbuf.st_ino), inf);
+    encread(&sbuf.st_dev,sizeof(sbuf.st_dev), inf);
+    encread(&sbuf.st_ctime,sizeof(sbuf.st_ctime), inf);
+    encread(&sbuf.st_mtime,sizeof(sbuf.st_mtime), inf);
 
     /*
      * Get the lines and columns from the previous game
      */
-    oldcol = COLS;
-    oldline = LINES;
+    encread(&oldline,sizeof(oldline),inf);
+    encread(&oldcol,sizeof(oldcol),inf);
 
     /*
      * Set the new terminal and make sure we aren't going to a smaller screen.
      */
-
+    md_init();
     initscr();
    
     if (COLS < oldcol || LINES < oldline) {
+        endwin();
 	printf("Cannot restart the game on a smaller screen.\n");
 	return FALSE;
     }
@@ -190,14 +202,21 @@ char **envp;
 
     if (!wizard) {
 	if (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev) {
+            endwin();
 	    printf("Sorry, saved game is not in the same file.\n");
 	    return FALSE;
 	}
 	else if (sbuf2.st_ctime - sbuf.st_ctime > 30) {
+            endwin();
 	    printf("Sorry, file has been touched.\n");
 	    return FALSE;
 	}
     }
+
+    cw = newwin(LINES, COLS, 0, 0);
+    mw = newwin(LINES, COLS, 0, 0);
+    hw = newwin(LINES, COLS, 0, 0);
+
     mpos = 0;
     mvwprintw(cw, 0, 0, "%s: %s", file, ctime(&sbuf2.st_mtime));
 
@@ -206,12 +225,29 @@ char **envp;
      */
     if (!wizard) {
 	if (sbuf2.st_nlink != 1) {
+            endwin();
 	    printf("Cannot restore from a linked file\n");
 	    return FALSE;
 	}
-	else if (unlink(file) < 0) {
-	    printf("Cannot unlink file\n");
-	    return FALSE;
+    }
+
+
+    if (rs_restore_file(inf) == FALSE)
+    {
+        endwin();
+        printf("Cannot restore file\n");
+        return(FALSE);
+    }
+
+    if (!wizard)
+    {
+	if (unlink(file) < 0) {
+            close(inf); /* only close if system insists */
+            if (unlink(file) < 0) {
+                endwin();
+	        printf("Cannot unlink file\n");
+	        return FALSE;
+            }
 	}
     }
 
@@ -222,7 +258,8 @@ char **envp;
     touchwin(cw);
     srand(getpid());
     playit();
-    /*NOTREACHED*/
+    /*NOTREACHED*/ 
+    return(FALSE);
 }
 
 /*
