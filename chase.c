@@ -2,7 +2,7 @@
  * Code for one object to chase another
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -317,7 +317,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 	    (rnd(100) < 75)) {
 	    static struct object missile =
 	    {
-		MISSILE, {0, 0}, "", 0, 0, "0d4 " , NULL, 0, WS_MISSILE, 100, 1
+		MISSILE, {0, 0}, "", 0, "", "0d4 " , NULL, 0, WS_MISSILE, 100, 1
 	    };
 
 	    sprintf(missile.o_hurldmg, "%dd4", tp->t_stats.s_lvl);
@@ -336,7 +336,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 	    (rnd(100) < 50)) {
 	    static struct object blast =
 	    {
-		MISSILE, {0, 0}, "", 0, 0, "150" , NULL, 0, 0, 0, 0
+		MISSILE, {0, 0}, "", 0, "", "150" , NULL, 0, 0, 0, 0
 	    };
 
 	    turn_off(*tp, CANSONIC);
