@@ -2,7 +2,7 @@
  * Contains functions for dealing with things that happen in the future.
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -17,17 +17,9 @@
 
 #define EMPTY		0
 #define DAEMON		-1
-#define MAXDAEMONS	10
-#define MAXFUSES	20
 
 #define _X_ { EMPTY }
 
-struct delayed_action {
-	int d_type;
-	int (*d_func)();
-	int d_arg;
-	int d_time;
-} ;
 struct delayed_action d_list[MAXDAEMONS] = {
 	_X_, _X_, _X_, _X_, _X_, _X_, _X_, _X_, _X_, _X_
 };
@@ -35,8 +27,8 @@ struct delayed_action f_list[MAXFUSES] = {
 	_X_, _X_, _X_, _X_, _X_, _X_, _X_, _X_, _X_, _X_,
 	_X_, _X_, _X_, _X_, _X_, _X_, _X_, _X_, _X_, _X_
 };
-static int demoncnt = 0;	/* number of active daemons */
-static int fusecnt = 0;
+int demoncnt = 0;	/* number of active daemons */
+int fusecnt = 0;
 
 
 /*
@@ -233,7 +225,6 @@ reg int flag;
 	}
 }
 
-
 /*
  * activity:
  *	Show wizard number of demaons and memory blocks used
@@ -241,6 +232,6 @@ reg int flag;
 activity()
 {
 	sprintf(outstring,"Daemons = %d : Fuses = %d : Memory Items = %d : Memory Used = %d",
-	    demoncnt,fusecnt,total,sbrk(0));
+	    demoncnt,fusecnt,total,md_memused());
 	msg(outstring);
 }
