@@ -2,7 +2,7 @@
  * All the daemon and fuse functions are in here
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -14,6 +14,8 @@
 
 #include "curses.h"
 #include "rogue.h"
+
+int between = 0;
 
 /*
  * doctor:
@@ -110,8 +112,6 @@ swander()
 
 rollwand()
 {
-    static int between = 0;
-
     if (++between >= 4)
     {
 	/* Theives may not awaken a monster */
@@ -197,7 +197,6 @@ unphase()
  *	Player can no longer fly
  */
 
-void
 land()
 {
     turn_off(player, ISFLY);
@@ -440,7 +439,7 @@ register struct object *obj;
 /*
  * otto's irresistable dance wears off 
  */
-void
+
 undance()
 {
     turn_off(player, ISDANCE);
