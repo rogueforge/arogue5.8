@@ -2,7 +2,11 @@
  * Hero movement commands
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Super-Rogue"
+ * Copyright (C) 1984 Robert D. Kindelberger
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -22,7 +26,7 @@
 
 static coord nh;
 
-static char Moves[3][3] = {
+static const char Moves[3][3] = {
     { 'y', 'k', 'u' },
     { 'h', '\0', 'l' },
     { 'b', 'j', 'n' }
@@ -38,7 +42,8 @@ register struct thing *th;
 register coord *tc;
 {
     register struct trap *tp;
-    register char ch, *mname;
+    register char ch;
+    register const char *mname;
     register bool is_player = (th == &player),
 	          can_see;
     register struct linked_list *mitem;
@@ -305,7 +310,7 @@ register coord *tc;
 		    }
 		    else if(i > 95) {
 			msg("Oh no!!! You drown in the pool!!! --More--");
-			wait_for(' ');
+			wait_for(cw,' ');
 			death(D_DROWN);
 		    }
 		}
@@ -343,11 +348,8 @@ register coord *tc;
     /* Move the cursor back onto the hero */
     wmove(cw, hero.y, hero.x);
 
-#if !defined(BSD) && !defined(USG5_0)
-    flushinp();
-#else
-    flushout();		/* flush typeahead */
-#endif
+    md_flushinp(); /* flush typeahead */
+
     return(ch);
 }
 
