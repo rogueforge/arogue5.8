@@ -2,7 +2,7 @@
  * Function(s) for dealing with potions
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -395,7 +395,7 @@ bool is_potion;
 		waddstr(cw, morestr);
 		overlay(mw, cw);
 		draw(cw);
-		wait_for(' ');
+		wait_for(cw,' ');
 		msg("");
 		if (is_potion) p_know[P_MFIND] = TRUE;
 	    }
@@ -461,7 +461,7 @@ bool is_potion;
 		    waddstr(cw, morestr);
 		    overlay(hw,cw);
 		    draw(cw);
-		    wait_for(' ');
+		    wait_for(cw,' ');
 		    msg("");
 		    break;
 		}
