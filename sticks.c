@@ -3,7 +3,7 @@
  * while wandering around the dungeon.
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -301,7 +301,7 @@ int flag;
 	{
 	    static struct object bolt =
 	    {
-		MISSILE , {0, 0}, "", 0, 0, "1d4 " , NULL, 0, WS_MISSILE, 50, 1
+		MISSILE , {0, 0}, "", 0, "", "1d4 " , NULL, 0, WS_MISSILE, 50, 1
 	    };
 
 	    sprintf(bolt.o_hurldmg, "%dd4", pstats.s_lvl);
@@ -322,9 +322,9 @@ int flag;
 		strike = *obj;
 		strike.o_hplus  = 6;
 		if (EQUAL(ws_type[which], "staff"))
-		    strike.o_damage = "3d8";
+		    strcpy(strike.o_damage,"3d8");
 		else
-		    strike.o_damage = "2d8";
+		    strcpy(strike.o_damage,"2d8");
 		fight(&delta, ch, &strike, FALSE);
 	    }
 	}
@@ -750,20 +750,20 @@ register struct object *cur;
     if (EQUAL(ws_type[cur->o_which], "staff")) {
 	cur->o_weight = 100;
 	cur->o_charges = 5 + rnd(10);
-	cur->o_damage = "2d3";
+	strcpy(cur->o_damage,"2d3");
 	cur->o_hplus = 1;
 	cur->o_dplus = 0;
 	switch (cur->o_which) {
 	    case WS_HIT:
 		cur->o_hplus = 3;
 		cur->o_dplus = 3;
-		cur->o_damage = "2d8";
+		strcpy(cur->o_damage,"2d8");
 	    when WS_LIGHT:
 		cur->o_charges = 20 + rnd(10);
 	    }
     }
     else {
-	cur->o_damage = "1d3";
+	strcpy(cur->o_damage,"1d3");
 	cur->o_weight = 60;
 	cur->o_hplus = 1;
 	cur->o_dplus = 0;
@@ -772,12 +772,12 @@ register struct object *cur;
 	    case WS_HIT:
 		cur->o_hplus = 3;
 		cur->o_dplus = 3;
-		cur->o_damage = "1d8";
+		strcpy(cur->o_damage,"1d8");
 	    when WS_LIGHT:
 		cur->o_charges = 10 + rnd(10);
 	    }
     }
-    cur->o_hurldmg = "1d1";
+    strcpy(cur->o_hurldmg,"1d1");
 
 }
 
@@ -875,7 +875,7 @@ int damage;
 		if (isalpha(ch)) {
 		    register struct linked_list *item;
 		    register struct thing *tp;
-		    register char *mname;
+		    register const char *mname;
 		    bool see_monster = cansee(pos.y, pos.x);
 
 		    item = find_mons(unc(pos));
