@@ -2,7 +2,7 @@
  * File with various monster functions in it
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -228,7 +228,7 @@ bool max_monster;
 
     tp->t_stats.s_lvl = mp->m_stats.s_lvl;
     tp->t_stats.s_arm = mp->m_stats.s_arm;
-    tp->t_stats.s_dmg = mp->m_stats.s_dmg;
+    strcpy(tp->t_stats.s_dmg,mp->m_stats.s_dmg);
     tp->t_stats.s_str = mp->m_stats.s_str;
     if (vlevel > HARDER) { /* the deeper, the meaner we get */
 	 tp->t_stats.s_lvl += (vlevel - HARDER);
@@ -308,8 +308,10 @@ bool max_monster;
 				    : (rnd(3) + 1) * ((rnd(3) < 2) ? 1 : -1);
 	cur1->o_dplus = (rnd(4) < 3) ? 0
 				    : (rnd(3) + 1) * ((rnd(3) < 2) ? 1 : -1);
-	cur->o_damage = cur->o_hurldmg =
-		cur1->o_damage = cur1->o_hurldmg = "0d0";
+	strcpy(cur->o_damage,"0d0");
+        strcpy(cur->o_hurldmg,"0d0");
+	strcpy(cur1->o_damage,"0d0");
+        strcpy(cur1->o_hurldmg,"0d0");
 	cur->o_ac = cur1->o_ac = 11;
 	cur->o_count = cur1->o_count = 1;
 	cur->o_group = cur1->o_group = 0;
@@ -640,7 +642,7 @@ register struct thing *tp;
 
     /* Display the goods */
     msg("The %s shows you his wares.--More--", monsters[NUMMONST].m_name);
-    wait_for(' ');
+    wait_for(cw,' ');
     msg("");
     clearok(cw, TRUE);
     touchwin(cw);
@@ -685,14 +687,14 @@ register struct thing *tp;
     killed(item, FALSE, FALSE);
     monst_dead = item;
 
-    which_item = (int) (readchar() - 'a');
+    which_item = (int) (wgetch(hw) - 'a');
     while (which_item < 0 || which_item >= nitems) {
 	if (which_item == (int) ESCAPE - (int) 'a') {
 	    return;
 	}
 	mvwaddstr(hw, 0, 0, "Please enter one of the listed items. ");
 	draw(hw);
-	which_item = (int) (readchar() - 'a');
+	which_item = (int) (wgetch(hw) - 'a');
     }
 
     if (selection[which_item].worth > purse) {
@@ -739,7 +741,7 @@ int y, x;
     register struct thing *tp;
     register struct linked_list *it;
     register struct room *trp;
-    register char *mname;
+    register const char *mname;
     bool nasty;	/* Will the monster "attack"? */
     char ch;
 
@@ -806,7 +808,7 @@ int y, x;
     if (on(*tp, CANSUMMON) && nasty		&& 
 	rnd(40) < tp->t_stats.s_lvl		&&
 	fallpos(&hero, FALSE, 2) != NULL) {
-	char *helpname;
+	const char *helpname;
 	int fail;
 	register int which, i;
 
@@ -941,7 +943,7 @@ int y, x;
 		    pstats.s_hpt = -1;
 		    msg("The gaze of the %s petrifies you.", mname);
 		    msg("You are turned to stone !!! --More--");
-		    wait_for(' ');
+		    wait_for(cw,' ');
 		    death(D_PETRIFY);
 		}
 		else {
@@ -965,7 +967,7 @@ wanderer()
     register struct room *hr = roomin(&hero);
     register struct linked_list *item;
     register struct thing *tp;
-    register long *attr;	/* Points to monsters' attributes */
+    register const long *attr;	/* Points to monsters' attributes */
     int carry;	/* Chance of wanderer carrying anything */
     short rmonst;	/* Our random wanderer */
     bool canteleport = FALSE,	/* Can the monster teleport? */
