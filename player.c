@@ -2,7 +2,7 @@
  * This file contains functions for dealing with special player abilities
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * See the file LICENSE.TXT for full copyright and licensing information.
@@ -21,7 +21,7 @@ affect()
 {
     register struct linked_list *item;
     register struct thing *tp;
-    register char *mname;
+    register const char *mname;
     bool see;
     coord new_pos;
 
@@ -224,7 +224,7 @@ cast()
     }
 
     if (!nohw) {
-	which_spell = (int) (readchar() - 'a');
+	which_spell = (int) (wgetch(hw) - 'a');
 	while (which_spell < 0 || which_spell >= num_spells) {
 	    if (which_spell == (int) ESCAPE - (int) 'a') {
 		after = FALSE;
@@ -234,7 +234,7 @@ cast()
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed spells. ");
 	    draw(hw);
-	    which_spell = (int) (readchar() - 'a');
+	    which_spell = (int) (wgetch(hw) - 'a');
 	}
     }
 
@@ -248,7 +248,7 @@ cast()
 	mvwaddstr(hw, 0, 0, "Your spell is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw,' ');
     }
     if (magic_spells[which_spell].s_type == TYP_POTION)
         quaff(	magic_spells[which_spell].s_which,
@@ -431,7 +431,7 @@ pray()
     }
 
     if (!nohw) {
-	which_prayer = (int) (readchar() - 'a');
+	which_prayer = (int) (wgetch(hw) - 'a');
 	while (which_prayer < 0 || which_prayer >= num_prayers) {
 	    if (which_prayer == (int) ESCAPE - (int) 'a') {
 		after = FALSE;
@@ -441,7 +441,7 @@ pray()
 	    wclrtoeol(hw);
 	    mvwaddstr(hw, 0, 0, "Please enter one of the listed prayers.");
 	    draw(hw);
-	    which_prayer = (int) (readchar() - 'a');
+	    which_prayer = (int) (wgetch(hw) - 'a');
 	}
     }
 
@@ -457,7 +457,7 @@ pray()
 	mvwaddstr(hw, 0, 0, "Your prayer has been granted.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw,' ');
     }
     if (cleric_spells[which_prayer].s_type == TYP_POTION)
 	quaff(		cleric_spells[which_prayer].s_which,
@@ -489,7 +489,7 @@ steal()
 {
     register struct linked_list *item;
     register struct thing *tp;
-    register char *mname;
+    register const char *mname;
     coord new_pos;
     int thief_bonus = -50;
     bool isinvisible = FALSE;
