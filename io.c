@@ -2,7 +2,7 @@
  * Various input/output functions
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -68,7 +68,7 @@ endmsg()
 	wmove(cw, 0, mpos);
 	waddstr(cw, morestr);
 	draw(cw);
-	wait_for(' ');
+	wait_for(cw,' ');
     }
     mvwaddstr(cw, 0, 0, msgbuf);
     wclrtoeol(cw);
@@ -169,22 +169,6 @@ readchar()
     fflush(stdout);
     return( wgetch(cw) );
 }
-
-#if USG5_0
-/*
- * unctrl:
- *	Print a readable version of a certain character
- */
-
-char *
-unctrl(ch)
-char ch;
-{
-    extern char *_unctrl[];		/* Defined in curses library */
-
-    return _unctrl[ch&0177];
-}
-#endif
 
 /*
  * status:
@@ -361,16 +345,17 @@ ministat()
  *	Sit around until the guy types the right key
  */
 
-wait_for(ch)
+wait_for(win,ch)
+WINDOW *win;
 register char ch;
 {
     register char c;
 
     if (ch == '\n')
-        while ((c = readchar()) != '\n' && c != '\r')
+        while ((c = wgetch(win)) != '\n' && c != '\r')
 	    continue;
     else
-        while (readchar() != ch)
+        while (wgetch(win) != ch)
 	    continue;
 }
 
