@@ -2,7 +2,7 @@
  * machine dependicies
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -20,7 +20,7 @@
 /*
  * define if you want to limit scores to one per class per userid
  */
-#define LIMITSCORE 1
+#undef LIMITSCORE 
 
 /*
  * where scorefile should live
@@ -54,7 +54,7 @@
 #endif
 #endif
 
-#define AUTHOR 212
+#undef AUTHOR /*212*/
 
 /*
  * define the current author of the program for "special handling"
@@ -62,3 +62,19 @@
 #ifndef AUTHOR
 #define AUTHOR 0	/* Default to root if not specified above */
 #endif
+
+#ifdef _WIN32
+#define fstat _fstat
+#define stat _stat
+#define open _open
+#define PATH_MAX _MAX_PATH
+#endif
+
+extern char *md_getusername();
+extern char *md_gethomedir();
+extern void md_flushinp();
+extern char *md_getshell();
+extern char *md_gethostname();
+extern void md_dobinaryio();
+extern char *md_getpass();
+extern void md_init();

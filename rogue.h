@@ -2,7 +2,7 @@
  * Rogue definitions and variable declarations
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -12,25 +12,21 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
-#ifdef BSD
-#undef tolower(c)
-#define _tolower(c)	((c)-'A'+'a')
-extern char tolower();
-#undef toupper(c)
-#define _toupper(c)	((c)-'a'+'A')
-extern char toupper();
-#define strchr index
-
-#define exfork vfork	/* Better way to do a fork followed by an exec */
-#else
-#define exfork fork	/* Standard fork with no paging available */
-#endif
-
 #define reg	register	/* register abbr.	*/
 
 /*
  * Maximum number of different things
  */
+
+#define MAXDAEMONS	10
+#define MAXFUSES	20
+
+#define NCOLORS         32
+#define NSTONES         47
+#define NWOOD           24
+#define NMETAL          16
+#define NSYLLS          159
+
 #define	MAXROOMS	9
 #define	MAXTHINGS	9
 #define	MAXOBJ		9
@@ -215,13 +211,6 @@ extern char toupper();
 	     (on(*monst, CANSURPRISE) && !ISWEARING(R_ALERT)))
 #define is_stealth(tp) \
     (rnd(25) < (tp)->t_stats.s_dext || (tp == &player && ISWEARING(R_STEALTH)))
-
-#ifdef BSD
-#define flushout() ioctl(0, TIOCFLUSH)
-#endif
-#if USG5_0
-#define flushout() ioctl(_tty_ch,TCFLSH,0)
-#endif
 
 #define has_light(rp) (((rp)->r_flags & HASFIRE) || ISWEARING(R_LIGHT))
 #define mi_wght mi_worth
@@ -723,6 +712,13 @@ extern char toupper();
  * Now we define the structures and types
  */
 
+struct delayed_action {
+	int d_type;
+	int (*d_func)();
+	int d_arg;
+	int d_time;
+};
+
 /*
  * level types
  */
@@ -818,7 +814,7 @@ struct stats {
     int s_hpt;				/* Hit points */
     int s_pack;				/* current weight of his pack */
     int s_carry;			/* max weight he can carry */
-    char *s_dmg;			/* String describing damage done */
+    char s_dmg[30];			/* String describing damage done */
 };
 
 /*
@@ -854,23 +850,24 @@ struct thing {
     struct linked_list *t_pack;		/* What the thing is carrying */
     struct stats t_stats;		/* Physical description */
     struct stats maxstats;		/* maximum(or initial) stats */
+    int    t_reserved;
 };
 
 /*
  * Array containing information on all the various types of monsters
  */
 struct monster {
-    char *m_name;			/* What to call the monster */
-    short m_carry;			/* Probability of carrying something */
+    const char *m_name;			/* What to call the monster */
+    const short m_carry;			/* Probability of carrying something */
     bool m_normal;			/* Does monster exist? */
     bool m_wander;			/* Does monster wander? */
-    char m_appear;			/* What does monster look like? */
-    char *m_intel;			/* Intelligence range */
-    long m_flags[MAXFLAGS];		/* Things about the monster */
-    char *m_typesum;			/* type of creature can he summon */
+    const char m_appear;			/* What does monster look like? */
+    const char *m_intel;			/* Intelligence range */
+    const long m_flags[MAXFLAGS];		/* Things about the monster */
+    const char *m_typesum;			/* type of creature can he summon */
     short m_numsum;			/* how many creatures can he summon */
-    short m_add_exp;			/* Added experience per hit point */
-    struct mstats m_stats;		/* Initial stats */
+    const short m_add_exp;			/* Added experience per hit point */
+    const struct mstats m_stats;		/* Initial stats */
 };
 
 /*
@@ -882,8 +879,8 @@ struct object {
     coord o_pos;			/* Where it lives on the screen */
     char *o_text;			/* What it says if you read it */
     char o_launch;			/* What you need to launch it */
-    char *o_damage;			/* Damage if used like sword */
-    char *o_hurldmg;			/* Damage if thrown */
+    char o_damage[8];			/* Damage if used like sword */
+    char o_hurldmg[8];			/* Damage if thrown */
     struct linked_list *contents;	/* contents of this object */
     int o_count;			/* Count for plural objects */
     int o_which;			/* Which object of a type it is */
@@ -947,8 +944,8 @@ char	*getenv(), *tr_name(), *new(),
 	*weap_name(), *misc_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
 short	randmonster(), id_monst();
-void    quit(), tstp(), auto_save(), bugkill(), endit();
-int	nohaste(), res_strength(),
+void    quit(int sig), tstp(int sig), auto_save(int sig), bugkill(int sig), endit(int sig);
+int	wghtchk(), nohaste(), res_strength(),
 	doctor(), runners(), swander(), unconfuse(), unsee(), fumble(),
 	unclrhead(), unphase(), noslow(), rollwand(), stomach(), sight(),
 	unstink(), suffocate(), cure_disease(), un_itch(), shoot_bolt(),
@@ -958,7 +955,8 @@ bool	blue_light(), can_blink(), creat_mons(), add_pack(),
 	straight_shot(), maze_view(), lit_room(), get_delta(), save_file(),
 	save_game();
 long	check_level();
-void	byebye(), genmonsters(), land(), undance();
+void	byebye(int sig), genmonsters();
+int     land(), undance();
 
 #ifdef CHECKTIME
 int checkout();
@@ -1089,3 +1087,14 @@ extern char *spacemsg;
 extern char *morestr;
 extern char *retstr;
 extern LEVTYPE levtype;
+extern int demoncnt;
+extern int fusecnt;
+extern int between;
+extern struct delayed_action d_list[MAXDAEMONS];
+extern struct delayed_action f_list[MAXFUSES];
+extern char *rainbow[NCOLORS];
+extern char *sylls[NSYLLS];
+extern char *stones[NSTONES];
+extern char *metal[NMETAL];
+extern char *wood[NWOOD];
+extern coord ch_ret;
