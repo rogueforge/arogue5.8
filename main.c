@@ -2,7 +2,7 @@
  * Rogue
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -13,13 +13,23 @@
  */
 
 #include "curses.h"
-#include <signal.h>
-#include <pwd.h>
-#ifdef BSD
-#include <sys/time.h>
+#if defined(_WIN32)
+#undef MOUSE_MOVED
+#include <Windows.h>
+#include <Lmcons.h>
+#include <process.h>
+#elif defined(__DJGPP__)
+#include <process.h>
 #else
-#include <time.h>
+#include <pwd.h>
+#include <sys/utsname.h>
+extern char *getpass(char *password);
 #endif
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <limits.h>
+#include <signal.h>
+#include <time.h>
 #include "mach_dep.h"
 #include "network.h"
 #include "rogue.h"
@@ -47,49 +57,40 @@ char **argv;
 char **envp;
 {
     register char *env;
-    register struct passwd *pw;
-    struct passwd *getpwuid();
-    char *getpass(), *xcrypt();
+    char *xcrypt();
     int lowtime;
     time_t now;
+    char *roguehome();
+    char *roguedir = roguehome();
 
-    /* Get player's passwd entry - GJB */
-    pw = getpwuid(getuid());
+    md_dobinaryio();
 
     /*
      * get home and options from environment
      */
-    if ((env = getenv("HOME")) != NULL)
-	strcpy(home, env);
-    else if (pw != NULL)
-	strcpy(home, pw->pw_dir);
-    else
-	home[0] = '\0';
-    strcat(home, "/");
+
+    strncpy(home,md_gethomedir(),LINELEN);
 
     /* Get default save file */
     strcpy(file_name, home);
-    strcat(file_name, "rogue.save");
+    strcat(file_name, "arogue.sav");
 
     /* Get default score file */
-    strcpy(score_file, SCOREFILE);
+    strcpy(score_file, roguedir);
+
+    if (*score_file)
+        strcat(score_file,"/");
+
+    strcat(score_file, "arogue58.scr");
 
     if ((env = getenv("ROGUEOPTS")) != NULL)
 	parse_opts(env);
-    if (env == NULL || whoami[0] == '\0')
-	if (pw == NULL)
-	{
-	    printf("Say, who the hell are you?\n");
-	    exit(1);
-	}
-	else
-	    strucpy(whoami, pw->pw_name, strlen(pw->pw_name));
+
+    if (whoami[0] == '\0')
+        strucpy(whoami, md_getusername(), strlen(md_getusername()));
+
     if (env == NULL || fruit[0] == '\0') {
-#ifdef BSD
-	srand((long)(getpid()+rnd(127)));
-#else
-	srand48((long)(getpid()+time(0)));
-#endif
+	md_srand((long)(getpid()+time(0)));
 	strcpy(fruit, funfruit[rnd(NFRUIT)]);
     }
 
@@ -134,7 +135,7 @@ char **envp;
      * Check to see if he is a wizard
      */
     if (argc >= 2 && argv[1][0] == '\0')
-	if (strcmp(PASSWD, xcrypt(getpass("Wizard's password: "), "Si")) == 0)
+	if (strcmp(PASSWD, xcrypt(md_getpass("Wizard's password: "), "Si")) == 0)
 	{
 	    printf("Hail Mighty Wizard\n");
 	    wizard = TRUE;
@@ -160,28 +161,37 @@ char **envp;
 	atoi(getenv("SEED")) :
 	lowtime + getpid());
     if (wizard)
-	printf("Hello %s, welcome to dungeon #%d", whoami, dnum);
+	printf("Hello %s, welcome to dungeon #%d\n", whoami, dnum);
     else
-	printf("Hello %s, just a moment while I dig the dungeon...", whoami);
+	printf("Hello %s, just a moment while I dig the dungeon...\n", whoami);
     fflush(stdout);
     seed = dnum;
-#ifdef BSD
-    srand(seed);
-#else
-    srand48(seed);
-#endif
+    md_srand(seed);
 
     init_things();			/* Set up probabilities of things */
     init_colors();			/* Set up colors of potions */
     init_stones();			/* Set up stone settings of rings */
     init_materials();			/* Set up materials of wands */
+    md_init();
     initscr();				/* Start up cursor package */
     init_names();			/* Set up names of scrolls */
     init_misc();			/* Set up miscellaneous magic */
     if (LINES < 24 || COLS < 80) {
 	printf("\nERROR: screen size to small for rogue\n");
-	byebye();
+	byebye(-1);
     }
+
+    if ((whoami == NULL) || (*whoami == '\0') || (strcmp(whoami,"dosuser")==0))
+    {
+        echo();
+        mvaddstr(23,2,"Rogue's Name? ");
+        wgetnstr(stdscr,whoami,LINELEN);
+        noecho();
+    }
+
+    if ((whoami == NULL) || (*whoami == '\0'))
+        strcpy(whoami,"Rodney");
+
     setup();
     /*
      * Set up windows
@@ -246,11 +256,7 @@ char *s;
 rnd(range)
 register int range;
 {
-#ifdef BSD
-    return(range == 0 ? 0 : rand() % range);
-#else
-    return(range == 0 ? 0 : (lrand48() % range) & 0x7fffffff);
-#endif
+    return(md_rand(range));
 }
 
 /*
@@ -284,11 +290,7 @@ tstp(int a)
     clearok(curscr, TRUE);
     touchwin(cw);
     draw(cw);
-#if !defined(BSD) && !defined(USG5_0)
-    flushinp();
-#else
-    flushout();
-#endif
+    md_flushinp();
 }
 # endif
 
@@ -299,9 +301,13 @@ setup()
 #endif
 
 #ifndef DUMP
+#ifdef SIGHUP
     signal(SIGHUP, auto_save);
+#endif
     signal(SIGILL, bugkill);
+#ifdef SIGTRAP
     signal(SIGTRAP, bugkill);
+#endif
 #ifdef SIGIOT
     signal(SIGIOT, bugkill);
 #endif
@@ -318,7 +324,9 @@ setup()
 
     signal(SIGINT, quit);
 #ifndef DUMP
+#ifdef SIGQUIT
     signal(SIGQUIT, endit);
+#endif
 #endif
 #ifdef SIGTSTP
     signal(SIGTSTP, tstp);
@@ -386,7 +394,7 @@ too_much()
  */
 author()
 {
-	switch (getuid()) {
+	switch (md_getuid()) {
 #if AUTHOR
 		case AUTHOR:
 #endif
@@ -497,11 +505,7 @@ ucount()
 	up = &buf;
 	count = 0;
 	while (fread(up, 1, sizeof (*up), utmp) > 0)
-#ifdef BSD
-		if (buf.ut_line[0] == 't')	/* On a tty */
-#else
 		if (buf.ut_type == USER_PROCESS)
-#endif
 			count++;
 	fclose(utmp);
 	return count;
@@ -533,3 +537,433 @@ holiday()
 
 	return FALSE;			/* All other times are bad */
 }
+int
+directory_exists(char *dirname)
+{
+    struct stat sb;
+
+    if (stat(dirname, &sb) == 0) /* path exists */
+        return (sb.st_mode & S_IFDIR);
+
+    return(0);
+}
+
+char *
+roguehome()
+{
+    static char path[1024];
+    char *end,*home;
+
+    if ( (home = getenv("ROGUEHOME")) != NULL)
+    {
+        if (*home)
+        {
+            strncpy(path, home, PATH_MAX - 20);
+
+            end = &path[strlen(path)-1];
+
+
+            while( (end >= path) && ((*end == '/') || (*end == '\\')))
+                *end-- = '\0';
+
+            if (directory_exists(path))
+                return(path);
+        }
+    }
+
+    if (directory_exists("/var/games/roguelike"))
+        return("/var/games/roguelike");
+    if (directory_exists("/var/lib/roguelike"))
+        return("/var/lib/roguelike");
+    if (directory_exists("/var/roguelike"))
+        return("/var/roguelike");
+    if (directory_exists("/usr/games/lib"))
+        return("/usr/games/lib");
+    if (directory_exists("/games/roguelik"))
+        return("/games/roguelik");
+
+    return("");
+}
+
+
+
+/* Windows Compatibility Stubs */
+
+/****
+ Machine Dependent Functions
+
+ md_getuid()
+ md_memused()
+ md_getusername()
+ md_gethostname()
+ md_gethomedir()
+ md_getroguedir()
+ md_getshell()
+ md_shellescape()
+ md_getpass()
+ md_crypt()
+ md_htons()
+ md_nstoh()
+ md_unlink()
+ md_isdir()
+ md_ntohl()
+ md_htonl()
+
+****/
+
+
+void
+md_dobinaryio()
+{
+#if defined(__DJGPP__) || defined(_WIN32)
+    _fmode = _O_BINARY;
+#endif
+}
+
+int
+md_rand(range)
+register int range;
+{
+#if defined(_WIN32)
+    return(range == 0 ? 0 : rand() % range);
+#else
+    return(range == 0 ? 0 : (lrand48() % range) & 0x7fffffff);
+#endif
+}
+
+int
+md_srand(seed)
+register int seed;
+{
+#if defined(_WIN32)
+    srand(seed);
+#else
+    srand48(seed);
+#endif
+}
+
+void 
+md_flushinp()
+{
+    /* ioctl(0,TIOCFLUSH) */
+    /* ioctl(_tty_ch,TCFLSH,0) */
+    flushinp();
+}
+
+int
+md_getuid()
+{
+#ifdef _WIN32
+    return(42);
+#else
+    return(getuid());
+#endif
+}
+
+long
+md_memused()
+{
+#ifdef _WIN32
+    MEMORYSTATUS stat;
+
+    GlobalMemoryStatus(&stat);
+
+    return((long)stat.dwTotalPageFile);
+#else
+    return( sbrk(0) );
+#endif
+}
+
+char *
+md_getusername()
+{
+    static char login[80];
+    char *l = NULL;
+#ifdef _WIN32
+    LPSTR mybuffer;
+    DWORD size = UNLEN + 1;
+    TCHAR buffer[UNLEN + 1];
+
+    mybuffer = buffer;
+    GetUserName(mybuffer,&size);
+    l = mybuffer;
+#endif
+#if !defined(_WIN32) && !defined(DJGPP)
+    struct passwd *pw;
+
+    pw = getpwuid(getuid());
+
+    l = pw->pw_name;
+#endif
+
+    if ((l == NULL) || (*l == '\0'))
+        if ( (l = getenv("USERNAME")) == NULL )
+            if ( (l = getenv("LOGNAME")) == NULL )
+                if ( (l = getenv("USER")) == NULL )
+                    l = "nobody";
+
+    strncpy(login,l,80);
+    login[79] = 0;
+
+    return(login);
+}
+
+char *
+md_gethomedir()
+{
+    static char homedir[PATH_MAX];
+    char *h = NULL;
+    size_t len;
+#if defined(_WIN32) || defined(DJGPP)
+    char slash = '\\'; 
+#else
+    char slash = '/';
+    struct passwd *pw;
+    pw = getpwuid(getuid());
+
+    h = pw->pw_dir;
+
+    if (strcmp(h,"/") == 0)
+        h = NULL;
+#endif
+    homedir[0] = 0;
+
+    if ( (h == NULL) || (*h == '\0') )
+        if ( (h = getenv("HOME")) == NULL ) 
+            if ( (h = getenv("HOMEDRIVE")) == NULL) 
+                h = "";
+            else
+            {
+                strncpy(homedir,h,PATH_MAX-1);
+                homedir[PATH_MAX-1] = 0;
+      
+                if ( (h = getenv("HOMEPATH")) == NULL)
+                    h = "";
+            }
+
+
+    len = strlen(homedir);
+    strncat(homedir,h,PATH_MAX-len-1);
+    len = strlen(homedir);
+
+    if ((len > 0) && (homedir[len-1] != slash)) {
+        homedir[len] = slash;
+        homedir[len+1] = 0;
+    }
+
+    return(homedir);
+}
+
+char *
+md_getshell()
+{
+    static char shell[PATH_MAX];
+    char *s = NULL;
+#ifdef _WIN32
+    char *def = "C:\\WINDOWS\\SYSTEM32\\CMD.EXE";
+#elif defined(__DJGPP__)
+    char *def = "C:\\COMMAND.COM";
+#else
+    char *def = "/bin/sh";
+    struct passwd *pw;
+    pw = getpwuid(getuid());
+    s = pw->pw_shell;
+#endif
+    if ((s == NULL) || (*s == '\0'))
+        if ( (s = getenv("COMSPEC")) == NULL) 
+            if ( (s = getenv("SHELL")) == NULL) 
+                if ( (s = getenv("SystemRoot")) == NULL)
+                    s = def;
+
+    strncpy(shell,s,PATH_MAX);
+    shell[PATH_MAX-1] = 0;
+
+    return(shell);
+}
+
+char *
+md_gethostname()
+{
+    static char nodename[80];
+    char *n = NULL;
+#if !defined(_WIN32) && !defined(__DJGPP__)
+    struct utsname ourname;
+
+    if (uname(&ourname) == 0)
+        n = ourname.nodename;
+#endif
+    if ((n == NULL) || (*n == '\0'))
+        if ( (n = getenv("COMPUTERNAME")) == NULL)
+            if ( (n = getenv("HOSTNAME")) == NULL)
+                n = "localhost";
+
+    strncpy(nodename, n, 80);
+    nodename[79] = 0;
+
+    return(nodename);
+}
+
+int
+md_shellescape()
+{
+    int pid;
+    int ret_status;
+    char *sh;
+
+    sh = md_getshell();
+
+#if defined(_WIN32) 
+    return ( _spawnl(_P_WAIT,md_getshell(),"shell",NULL,0) );
+#elif defined(__DJGPP__)
+    return ( spawnl(P_WAIT,md_getshell(),"shell",NULL,0) );
+#else
+    while((pid = fork()) < 0)
+        sleep(1);
+
+    if (pid == 0) /* Shell Process */
+    {
+        /*
+         * Set back to original user, just in case
+         */
+        setuid(getuid());
+        setgid(getgid());
+        execl(sh == NULL ? "/bin/sh" : sh, "shell", "-i", 0);
+        perror("No shelly");
+        _exit(-1);
+    }
+    else /* Application */
+    {
+        void (*int_value)(),
+            (*quit_value)();
+
+        int_value = signal(SIGINT, SIG_IGN);
+#ifdef SIGQUIT
+        quit_value = signal(SIGQUIT, SIG_IGN);
+#endif
+        while (wait(&ret_status) != pid)
+            continue;
+        signal(SIGINT, int_value);
+#ifdef SIGQUIT
+        signal(SIGQUIT, int_value);
+#endif
+    }
+
+    return(ret_status);
+#endif
+}
+
+int
+md_erasechar()
+{
+/*
+    return(_tty.sg_erase);
+    return(_tty.c_cc[VERASE]);
+*/
+    return(erasechar());
+}
+
+int
+md_killchar()
+{
+/*
+    return(_tty.sg_kill);
+    return(_tty.c_cc[VKILL]);
+*/
+    return(killchar());
+}
+
+long
+md_ntohl(netlong)
+long netlong;
+{
+    return( ntohl(netlong) );
+}
+
+long
+md_htonl(netlong)
+long netlong;
+{
+    return(htonl(netlong));
+}
+
+void
+md_init()
+{
+#ifdef __INTERIX
+    char *term;
+
+    term = getenv("TERM");
+
+    if (term == NULL)
+        setenv("TERM","interix");
+#endif
+}
+
+void
+md_exit()
+{
+}
+
+    
+
+char *
+md_getpass(prompt)
+char *prompt;
+{
+#ifdef _WIN32
+    static char password_buffer[9];
+    char *p = password_buffer;
+    int c, count = 0;
+    int max_length = 9;
+
+    fflush(stdout);
+    /* If we can't prompt, abort */
+    if (fputs(prompt, stderr) < 0)
+    {
+        *p = '\0';
+        return NULL;
+    }
+
+    while (1)
+    {
+        /* Get a character with no echo */
+        c = _getch();
+
+        /* Exit on interrupt (^c or ^break) */
+        if (c == '\003' || c == 0x100)
+            exit(1);
+
+        /* Terminate on end of line or file (^j, ^m, ^d, ^z) */
+        if (c == '\r' || c == '\n' || c == '\004' || c == '\032')
+            break;
+
+        /* Back up on backspace */
+        if (c == '\b')
+        {
+            if (count)
+                count--;
+            else if (p > password_buffer)
+	        p--;
+            continue;
+        }
+
+        /* Ignore DOS extended characters */
+        if ((c & 0xff) != c)
+            continue;
+
+        /* Add to password if it isn't full */
+        if (p < password_buffer + max_length - 1)
+            *p++ = c;
+        else
+            count++;
+    }
+   *p = '\0';
+
+   fputc('\n', stderr);
+
+   return password_buffer;
+#else
+   return( getpass(prompt) );
+#endif
+}
+
