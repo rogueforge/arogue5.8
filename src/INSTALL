@@ -1,0 +1,86 @@
+  As you've probably noticed, this Toolchest product has been delivered
+  in two directories, "src" with source code, and "fmt" or "unfmt" for
+  formated or unformated documentation.  This file outlines the steps
+  needed to install the product on an AT&T 3B20 computer running UNIX(TM)
+  System 5 (release 2).  Installation on other machines may differ and
+  is the responsiblity of the installer to reconcile.
+
+
+Product:
+	rogue - screen-oriented fantasy game
+
+Prerequisites:
+	This package requires the following facilities to
+	be available on your machine, before installation and use:
+
+	This package requires no special UNIX facilities.
+
+To read before installing:
+	Please be sure to read the accompanying documentation
+	before using this product.
+
+To make the source:
+	Begin by unbundling the source files, execute:
+		sh rogue.b
+
+	to create the individual files.
+
+	Edit the makefile "makefile_5.2" and change the following references
+	to values that match your installation's needs:
+
+	execute:
+		make
+
+	and wait a while.
+
+To create the documentation:
+	The documents, if requested in nroff format, can be created
+	by issuing the following commands:
+
+Help:
+
+File Sizes:
+	The following is output from "wc" and might be checked against
+	your files:
+
+              994   4194  27000 chase.c
+              955   3226  21566 command.c
+              249    740   4403 daemon.c
+              491   1367   9427 daemons.c
+              178    541   3306 encumb.c
+             1563   5176  38030 fight.c
+              479   1574  12063 init.c
+              494   1484  10350 io.c
+              187    474   3246 list.c
+               75    260   1553 mach_dep.h
+              525   1468  10371 main.c
+              180    447   3131 makefile_5.0
+              176    432   2930 makefile_5.2
+              368   1281   7300 maze.c
+               39    140    993 merge.c
+              742   2454  18816 misc.c
+             1037   3668  27862 monsters.c
+             1391   4892  32924 move.c
+               24     90    583 network.h
+              582   2027  13778 new_level.c
+              488   1417   9526 options.c
+              211    649   4246 outside.c
+             1133   3805  26106 pack.c
+              286   1187   6588 passages.c
+              590   1917  15023 player.c
+              700   1979  15555 potions.c
+              164    413   3518 rings.c
+              857   3007  22200 rip.c
+             1444   5644  40644 rogue.c
+             1089   4958  32443 rogue.h
+              245    695   4606 rooms.c
+              297    844   5916 save.c
+              713   2244  17188 scrolls.c
+             1066   3336  25910 sticks.c
+              847   2619  21249 things.c
+              336   1131   7355 trader.c
+              928   3429  21532 util.c
+               22    102    724 vers.c
+              308    936   6029 weapons.c
+              259    876   6759 wear.c
+              608   1793  13538 wizard.c
