@@ -2,11 +2,7 @@
  * routines dealing specifically with miscellaneous magic
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
- * All rights reserved.
- *
- * Based on "Rogue: Exploring the Dungeons of Doom"
- * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * See the file LICENSE.TXT for full copyright and licensing information.
@@ -35,7 +31,7 @@ register coord *monst_pos, *defend_pos;
 	switch (obj->o_which) {
 	    case MING_STAFF: {
 		static struct object missile = {
-		  MISSILE, {0,0}, "", 0, 0, "0d4 " , NULL, 0, WS_MISSILE, 100, 1
+		  MISSILE, {0,0}, "", 0, "", "0d4 " , NULL, 0, WS_MISSILE, 100, 1
 		};
 
 		if (shoot_dir != NULL) {
@@ -228,7 +224,7 @@ register struct linked_list *item;
 		waddstr(hw,"[ESC]\tLeave this menu\n");
 		mvwaddstr(hw, LINES-1, 0, spacemsg);
 		draw(hw);
-		wait_for (' ');
+		wait_for (hw,' ');
 		clearok(cw, TRUE);
 		touchwin(cw);
 	}
@@ -600,7 +596,7 @@ int which;
 	    if (!save(VS_POISON, &player, 0)) {
 		msg ("You choke to death!!! --More--");
 		pstats.s_hpt = -1; /* in case he hangs up the phone */
-		wait_for(' ');
+		wait_for(cw,' ');
 		death(D_CHOKE);
 	    }
 	    else {
