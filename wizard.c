@@ -3,7 +3,7 @@
  * under strange circumstances)
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -54,7 +54,7 @@ int which_item, which_type;
 	wprintw(hw,"\n\nWhat do you want to create? ");
 	draw(hw);
 	do {
-	    ch = readchar();
+	    ch = wgetch(hw);
 	    if (ch == ESCAPE) {
 		restscr(cw);
 		return;
@@ -171,7 +171,7 @@ int which_item, which_type;
 	mvwaddstr(hw,LINES - 1, 0, prbuf);
 	draw(hw);
 	do {
-	    ch = readchar();
+	    ch = wgetch(hw);
 	    if (ch == ESCAPE) {
 	        restscr(cw);
 	        msg("");
@@ -396,7 +396,7 @@ bool create;
 	if ((num_monst -= num_lines) > 0) {
 	    mvwaddstr(hw, LINES-1, 0, morestr);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw,' ');
 	}
 
 	else {
@@ -438,25 +438,9 @@ passwd()
     mpos = 0;
     sp = buf;
     while ((c = readchar()) != '\n' && c != '\r' && c != '\033')
-#ifdef BSD
-	if (c == _tty.sg_kill)
-#endif
-#ifdef USG5_0
-	if (c == _tty.c_cc[VKILL])
-#endif
-#if !defined(BSD) && !defined(USG5_0)
-	if (c == killchar())
-#endif
+	if (c == md_killchar())
 	    sp = buf;
-#ifdef BSD
-	else if (c == _tty.sg_erase && sp > buf)
-#endif
-#ifdef USG5_0
-	else if (c == _tty.c_cc[VERASE] && sp > buf)
-#endif
-#if !defined(BSD) && !defined(USG5_0)
-	else if (c == erasechar() && sp > buf)
-#endif
+	else if (c == md_erasechar() && sp > buf)
 	    sp--;
 	else
 	    *sp++ = c;
@@ -531,11 +515,7 @@ teleport()
 
     count = 0;
     running = FALSE;
-#if !defined(BSD) && !defined(USG5_0)
-    flushinp();
-#else
-    flushout();
-#endif
+    md_flushinp();
     return rm;
 }
 
