@@ -2,7 +2,7 @@
  * All the fighting gets done here
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -20,7 +20,7 @@
 #define PARAL_DAMAGE	-2
 #define DEST_DAMAGE	-3
 
-static struct matrix att_mat[5] = {
+static const struct matrix att_mat[5] = {
 /* Base		Max_lvl,	Factor,		Offset,		Range */
 {  10,		25,		2,		1,		2 },
 {  9,		18,		2,		1,		5 },
@@ -93,7 +93,7 @@ bool thrown;
 
     if (did_hit)
     {
-	register char *mname;
+	register const char *mname;
 
 	did_hit = FALSE;
 	mname = (on(player, ISBLIND)) ? "it" : monsters[tp->t_index].m_name;
@@ -209,7 +209,7 @@ register struct thing *mp;
 register struct object *weapon;
 bool thrown;
 {
-    register char *mname;
+    register const char *mname;
     register bool did_hit = FALSE;
     register struct object *wielded;	/* The wielded weapon */
 
@@ -477,7 +477,7 @@ bool thrown;
 		    if (!save(VS_PETRIFICATION, &player, 0) && rnd(100) < 15) {
 		        msg("Your body begins to solidify.");
 		        msg("You are turned to stone !!! --More--");
-		        wait_for(' ');
+		        wait_for(cw,' ');
 			death(D_PETRIFY);
 		    }
 		    else {
@@ -618,7 +618,8 @@ bool thrown;
 			obj->o_type = GOLD;
 			obj->o_count = lastpurse - purse;
 			obj->o_hplus = obj->o_dplus = 0;
-			obj->o_damage = obj->o_hurldmg = "0d0";
+			strcpy(obj->o_damage,"0d0");
+                        strcpy(obj->o_hurldmg,"0d0");
 			obj->o_ac = 11;
 			obj->contents = NULL;
 			obj->o_group = 0;
@@ -697,11 +698,7 @@ bool thrown;
 	else miss(weapon, mp, mname, NULL);
     }
     if (fight_flush)
-#if !defined(BSD) && !defined(USG5_0)
-	flushinp();
-#else
-	flushout();
-#endif
+	md_flushinp();
     count = 0;
     status(FALSE);
     return(did_hit);
@@ -785,7 +782,7 @@ bool back_stab;
 	if (weap->o_type == STICK && weap->o_which == WS_HIT
 	    && weap->o_charges == 0)
 		{
-		    weap->o_damage = "0d0";
+		    strcpy(weap->o_damage,"0d0");
 		    weap->o_hplus = weap->o_dplus = 0;
 		}
     }
@@ -1374,7 +1371,7 @@ bool pr, points;
 {
     register struct thing *tp;
     register struct linked_list *pitem, *nexti;
-    char *monst;
+    const char *monst;
 
     tp = THINGPTR(item);
 
@@ -1423,7 +1420,7 @@ bool pr, points;
      * Get rid of the monster.
      */
     mvwaddch(mw, tp->t_pos.y, tp->t_pos.x, ' ');
-    mvwaddch(cw, tp->t_pos.y, tp->t_pos.x, tp->t_oldch);
+    mvwaddch(cw, tp->t_pos.y, tp->t_pos.x, tp->t_oldch); 
     detach(mlist, item);
     /*
      * empty his pack
@@ -1531,6 +1528,7 @@ struct thing *mp;
 
     return(candidate);
 }
+
 explode(tp)
 register struct thing *tp;
 {
