@@ -3,7 +3,7 @@
  * Death or a total win
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -18,28 +18,17 @@
 #define EDITSCORE 2	/* Edit the current score file */
 #define ADDSCORE 3	/* Add a new score */
 
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "curses.h"
-#ifdef BSD
-#include <sys/time.h>
-#else
 #include <time.h>
-#endif
 #include <signal.h>
 #include <ctype.h>
 #include <sys/types.h>
-#include <pwd.h>
-#include "mach_dep.h"
 #include "network.h"
 #include "rogue.h"
-
-#ifndef SYSTEM
-#include <sys/utsname.h>
-
-struct utsname ourname;
-#endif
-
+#include "mach_dep.h"
 
 /*
  * If you change this structure, change the compatibility routines
@@ -126,7 +115,6 @@ register short monst;
     move(LINES-1, 0);
     refresh();
     score(pstats.s_exp, KILLED, monst);
-    endwin();
     exit(0);
 }
 
@@ -210,22 +198,17 @@ short monst;
      * Open file and read list
      */
 
-    if ((fd = open(score_file, 2)) < 0) 
+    if ((fd = open(score_file, O_RDWR | O_CREAT, 0666)) < 0) 
     {
-       printf("\nCannot open score_file.\n");  /* GJB */
+       printf("\nCannot open score_file.\n");
        return;
     }
     outf = (FILE *) fdopen(fd, "w");
 
-#ifndef SYSTEM
     /* Get this system's name */
-    if (uname(&ourname) < 0) ourname.nodename[0] = '\0'; /* Couldn't get it */
-    thissys = ourname.nodename;
-#else
-    thissys = SYSTEM;
-#endif
+    thissys = md_gethostname();
 
-    for (scp = top_ten; scp < &top_ten[NUMSCORE]; scp++)
+    for (scp = top_ten; scp <= &top_ten[NUMSCORE-1]; scp++)
     {
 	scp->sc_score = 0L;
 	for (i = 0; i < 80; i++)
@@ -251,7 +234,7 @@ short monst;
 	mvaddstr(LINES - 1, 0, retstr);
 	refresh();
 	fflush(stdout);
-	wgetnstr(cw,prbuf,80);
+	wgetnstr(stdscr,prbuf,80);
     }
 
     /* Check for special options */
@@ -268,9 +251,7 @@ short monst;
 #endif
 
     /* Read the score and convert it to a compatible format */
-    compatstr = (char *) malloc(NUMSCORE * SCORELEN);
-    num_read = encread(compatstr, NUMSCORE * SCORELEN, fd); /* Read it */
-    scorein(compatstr, top_ten, num_read);	/* Convert it */
+    scorein(top_ten, fd);	/* Convert it */
 
     /* Get some values if this is an update */
     if (flags == UPDATE) {
@@ -307,12 +288,10 @@ short monst;
      * Insert player in list if need be
      */
     if (!waswizard) {
-	struct passwd *pp, *getpwuid();
 	char *login;
 
 	if (flags != UPDATE) {
-	    if ((pp = getpwuid(getuid())) == NULL) login = "";
-	    else login = pp->pw_name;
+	    login = md_getusername();
 	}
 
 	if (flags == UPDATE)
@@ -431,7 +410,7 @@ short monst;
 		&& fork() == 0		/* Spin off network process */
 #endif
 		) {
-#ifdef FREDBAG
+#ifdef NUMNET
 		/* Send this update to the other systems in the network */
 		int i, j;
 		char cmd[256];	/* Command for remote execution */
@@ -503,15 +482,14 @@ short monst;
 	if (flags != SCOREIT) {
 	    clear();
 	    refresh();
-#if USG5_2 
 	    endwin();
-#endif
 	}
 	/*
 	* Print the list
 	*/
 	printf("\nTop %d Adventurers:\nRank     Score\tName\n",
 		NUMSCORE);
+
 	for (scp = top_ten; scp < &top_ten[NUMSCORE]; scp++) {
 	    char *class;
 
@@ -529,7 +507,7 @@ short monst;
 
 		printf("%3d %10lu\t%s (%s)", scp - top_ten + 1,
 		    scp->sc_score, scp->sc_name, class);
-		    
+   
 		if (prflags == REALLIFE) printf(" [in real life %.*s!%.*s]",
 				SYSLEN, scp->sc_system, LOGLEN, scp->sc_login);
 		printf(":\n\t\t%s on level %d", reason[scp->sc_flgs],
@@ -577,15 +555,18 @@ short monst;
 		else printf("\n");
 	    }
 	}
+        if ((flags != SCOREIT) && (flags != UPDATE)) {
+            printf("\n[Press return to exit]");
+            fflush(stdout);
+            fgets(prbuf,80,stdin);
+        }
 /*	if (prflags == EDITSCORE) endwin(); */	/* End editing windowing */
     }
     fseek(outf, 0L, 0);
     /*
      * Update the list file
      */
-    scoreout(top_ten, compatstr); /* Get a compatibile format score string */
-    encwrite(compatstr, NUMSCORE * SCORELEN, outf);
-    free(compatstr);
+    scoreout(top_ten, outf);
     fclose(outf);
 }
 
@@ -594,55 +575,23 @@ short monst;
  *	Convert a character string that has been translated from a
  * score file by scoreout() back to a score file structure.
  */
-scorein(input, scores, num_bytes)
-unsigned char *input;
+scorein(scores, fd)
 struct sc_ent scores[];
-int num_bytes;	/* Number of bytes of input that we want to convert */
+int fd;
 {
-    register int i, j;
-    unsigned long *lptr;
-    unsigned short *sptr;
-    unsigned char *cptr;
+    int i;
+    char scoreline[100];
 
-    /* Convert a maximum of NUMSCORE entries */
-    for (i=0; num_bytes > 0 && i < NUMSCORE; num_bytes -= SCORELEN, i++) {
-	/* The long fields are first -- ordered low to high byte in input */
-	lptr = &scores[i].sc_score;
-	*lptr  = ((unsigned long) *input++) & 0x000000ffL;
-	*lptr |= (((unsigned long) *input++) << 8) & 0x0000ff00L;
-	*lptr |= (((unsigned long) *input++) << 16) & 0x00ff0000L;
-	*lptr |= (((unsigned long) *input++) << 24) & 0xff000000L;
-
-	/* The short fields are next -- ordered low to high byte in input */
-	sptr = (unsigned short *) &scores[i].sc_flgs;
-	*sptr = ((unsigned short) *input++) & 0xff;
-	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-
-	sptr = (unsigned short *) &scores[i].sc_level;
-	*sptr = ((unsigned short) *input++) & 0xff;
-	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-
-	sptr = (unsigned short *) &scores[i].sc_ctype;
-	*sptr = ((unsigned short) *input++) & 0xff;
-	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-
-	sptr = (unsigned short *) &scores[i].sc_monster;
-	*sptr = ((unsigned short) *input++) & 0xff;
-	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-
-	sptr = (unsigned short *) &scores[i].sc_quest;
-	*sptr = ((unsigned short) *input++) & 0xff;
-	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-
-	/* Finally comes the char fields -- they're easy */
-	cptr = (unsigned char *) scores[i].sc_name;
-	for (j = 0; j < LINELEN; j++) *cptr++ = *input++;
-
-	cptr = (unsigned char *) scores[i].sc_system;
-	for (j = 0; j < SYSLEN; j++) *cptr++ = *input++;
-
-	cptr = (unsigned char *) scores[i].sc_login;
-	for (j = 0; j < LOGLEN; j++) *cptr++ = *input++;
+    for(i = 0; i < NUMSCORE; i++)
+    {
+        encread((char *) &scores[i].sc_name, LINELEN, fd);
+        encread((char *) &scores[i].sc_system, SYSLEN, fd);
+        encread((char *) &scores[i].sc_login, LINELEN, fd);
+        encread((char *) scoreline, 100, fd);
+        sscanf(scoreline, " %lu %d %d %d %d %d \n",
+        &scores[i].sc_score,   &scores[i].sc_flgs,
+        &scores[i].sc_level,   &scores[i].sc_ctype,
+        &scores[i].sc_monster, &scores[i].sc_quest);
     }
 }
 
@@ -652,52 +601,24 @@ int num_bytes;	/* Number of bytes of input that we want to convert */
  * this for compatibility sake since some machines write out fields in
  * different orders.
  */
-scoreout(scores, output)
+scoreout(scores, outf)
 struct sc_ent scores[];
-unsigned char *output;
+FILE *outf;
 {
-    register int i, j;
-    unsigned long *lptr;
-    unsigned short *sptr;
-    unsigned char *cptr;
+    int i;
+    char scoreline[100];
 
-    for (i=0; i<NUMSCORE; i++) {
-	/* The long fields are first -- ordered low to high byte in input */
-	lptr = &scores[i].sc_score;
-	for (j = 0; j < sizeof(unsigned long); j++)
-	    *output++ = (unsigned char) ((*lptr >> 8*j) & 0xff);
-
-	/* The short fields are next -- ordered low to high byte in input */
-	sptr = (unsigned short *) &scores[i].sc_flgs;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
-
-	sptr = (unsigned short *) &scores[i].sc_level;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
-
-	sptr = (unsigned short *) &scores[i].sc_ctype;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
-
-	sptr = (unsigned short *) &scores[i].sc_monster;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
-
-	sptr = (unsigned short *) &scores[i].sc_quest;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
-
-	/* Finally comes the char fields -- they're easy */
-	cptr = (unsigned char *) scores[i].sc_name;
-	for (j = 0; j < LINELEN; j++) *output++ = *cptr++;
-
-	cptr = (unsigned char *) scores[i].sc_system;
-	for (j = 0; j < SYSLEN; j++) *output++ = *cptr++;
-
-	cptr = (unsigned char *) scores[i].sc_login;
-	for (j = 0; j < LOGLEN; j++) *output++ = *cptr++;
-    }
+    for(i = 0; i < NUMSCORE; i++)  {
+        memset(scoreline,0,100); 
+        encwrite((char *) scores[i].sc_name, LINELEN, outf); 
+        encwrite((char *) scores[i].sc_system, SYSLEN, outf); 
+        encwrite((char *) scores[i].sc_login, LINELEN, outf); 
+        sprintf(scoreline, " %lu %d %d %d %d %d \n", 
+            scores[i].sc_score,  scores[i].sc_flgs, 
+            scores[i].sc_level,  scores[i].sc_ctype, 
+            scores[i].sc_monster,scores[i].sc_quest);
+        encwrite((char *) scoreline, 100, outf); 
+    } 
 }
 
 /*
@@ -726,7 +647,7 @@ char *howso;
 			cnt = 1;
 			mvaddstr(LINES - 1, 0, morestr);
 			refresh();
-			wait_for(' ');
+			wait_for(stdscr,' ');
 			clear();
 		}
 	}
@@ -767,7 +688,7 @@ total_winner()
     }
     mvaddstr(LINES - 1, 0, spacemsg);
     refresh();
-    wait_for(' ');
+    wait_for(stdscr,' ');
     clear();
     mvaddstr(0, 0, "   Worth  Item");
     oldpurse = purse;
@@ -784,7 +705,6 @@ total_winner()
     mvprintw(c - 'a' + 1, 0,"   %5d  Gold Pieces          ", oldpurse);
     refresh();
     score(pstats.s_exp + (long) purse, WINNER, '\0');
-    endwin();
     exit(0);
 }
 
