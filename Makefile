@@ -13,7 +13,7 @@
 #
 
 DISTNAME=arogue5.8-1
-PROGRAM=arogue
+PROGRAM=arogue58
 
 O=o
 
