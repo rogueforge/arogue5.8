@@ -2,7 +2,7 @@
  * Read and execute the user commands
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -13,6 +13,7 @@
  */
 
 #include "curses.h"
+#include <limits.h>
 #include <ctype.h>
 #include <signal.h>
 #include "mach_dep.h"
@@ -197,7 +198,7 @@ command()
 			missile(delta.y, delta.x, item, &player);
 		    else
 			after = FALSE;
-		when 'Q' : after = FALSE; quit();
+		when 'Q' : after = FALSE; quit(-1);
 		when 'i' : after = FALSE; inventory(pack, ALL);
 		when 'I' : after = FALSE; picky_inven();
 		when 'd' : drop(NULL);
@@ -429,13 +430,12 @@ command()
  */
 
 void
-quit(sig)
-int sig;
+quit(int sig)
 {
     /*
      * Reset the signal in case we got here via an interrupt
      */
-    if (signal(SIGINT, quit) != quit)
+    if (signal(SIGINT, &quit) != &quit)
 	mpos = 0;
     msg("Really quit? ");
     draw(cw);
@@ -445,7 +445,6 @@ int sig;
 	move(LINES-1, 0);
 	draw(stdscr);
 	score(pstats.s_exp + (long) purse, CHICKEN, 0);
-	endwin();
 	exit(0);
     }
     else
@@ -618,7 +617,7 @@ help()
 	    wmove(hw, LINES-1, 0);
 	    wprintw(hw, morestr);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw,' ');
 	    wclear(hw);
 	    cnt = 0;
 	}
@@ -633,7 +632,7 @@ help()
 		wmove(hw, LINES-1, 0);
 		wprintw(hw, morestr);
 		draw(hw);
-		wait_for(' ');
+		wait_for(hw,' ');
 		wclear(hw);
 		cnt = 0;
 	    }
@@ -643,7 +642,7 @@ help()
     wmove(hw, LINES-1, 0);
     wprintw(hw, spacemsg);
     draw(hw);
-    wait_for(' ');
+    wait_for(hw,' ');
     wclear(hw);
     draw(hw);
     wmove(cw, 0, 0);
@@ -658,7 +657,8 @@ help()
 
 identify()
 {
-    register char ch, *str;
+    register char ch;
+    const char *str;
 
     msg("What do you want identified? ");
     ch = readchar();
@@ -821,55 +821,28 @@ u_level()
 
 shell()
 {
-    register int pid;
-    register char *sh;
-    int ret_status;
-
     /*
      * Set the terminal back to original mode
      */
-    sh = getenv("SHELL");
     wclear(hw);
     wmove(hw, LINES-1, 0);
     draw(hw);
     endwin();
     in_shell = TRUE;
     fflush(stdout);
-    /*
-     * Fork and do a shell
-     */
-    while((pid = exfork()) < 0)
-	sleep(1);
-    if (pid == 0)
-    {
-	/*
-	 * Set back to original user, just in case
-	 */
-	setuid(getuid());
-	setgid(getgid());
-	execl(sh == NULL ? "/bin/sh" : sh, "shell", "-i", 0);
-	perror("No shelly");
-	_exit(-1);
-    }
-    else
-    {
-	void (*int_value)(),
-	    (*quit_value)();
+    
+    md_shellescape();
 
-	int_value = signal(SIGINT, SIG_IGN);
-	quit_value = signal(SIGQUIT, SIG_IGN);
-	while (wait(&ret_status) != pid)
-	    continue;
-	signal(SIGINT, int_value);
-	signal(SIGQUIT, int_value);
-	printf(retstr);
-	noecho();
-	crmode();
-	in_shell = FALSE;
-	wait_for('\n');
-	clearok(cw, TRUE);
-	touchwin(cw);
-    }
+    printf(retstr);
+    fflush(stdout);
+    noecho();
+    crmode();
+    in_shell = FALSE;
+    wait_for(hw,'\n');
+    clearok(cw, TRUE);
+    touchwin(cw);
+    wmove(cw,0,0);
+    draw(cw);
 }
 
 /*
