@@ -73,7 +73,7 @@ char **envp;
 
     /* Get default save file */
     strcpy(file_name, home);
-    strcat(file_name, "arogue.sav");
+    strcat(file_name, "arogue58.sav");
 
     /* Get default score file */
     strcpy(score_file, roguedir);
