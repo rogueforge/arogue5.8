@@ -4,7 +4,7 @@
  * it is the only way to keep the wolves off of my back.
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -116,7 +116,7 @@ register int oy, ox;
     {
 	wmove(win, oy, ox);
 	draw(win);
-	switch (readchar())
+	switch (wgetch(win))
 	{
 	    case '\n':
 	    case '\r':
@@ -156,7 +156,7 @@ WINDOW *win;
     {
 	wmove(win, oy, ox);
 	draw(win);
-	switch (readchar())
+	switch (wgetch(win))
 	{
 	    case 't':
 	    case 'T':
@@ -206,7 +206,7 @@ WINDOW *win;
      * loop reading in the string, and put it in a temporary buffer
      */
     for (sp = buf;
-	(c = readchar()) != '\n'	&& 
+	(c = wgetch(win)) != '\n'	&& 
 	c != '\r'			&& 
 	c != '\033'			&& 
 	c != '\007'			&&
@@ -215,15 +215,7 @@ WINDOW *win;
     {
 	if (c == -1)
 	    continue;
-#ifdef BSD
-	else if (c == _tty.sg_erase) /* process erase character */
-#endif
-#ifdef USG5_0
-	else if (c == _tty.c_cc[VERASE]) /* process erase character */
-#endif
-#if !defined(BSD) && !defined(USG5_0)
-	else if (c == erasechar()) /* process erase character */
-#endif
+	else if (c == md_erasechar()) /* process erase character */
 	{
 	    if (sp > buf)
 	    {
@@ -235,15 +227,7 @@ WINDOW *win;
 	    }
 	    continue;
 	}
-#ifdef BSD
-	else if (c == _tty.sg_kill)  /* process kill character */
-#endif
-#ifdef USG5_0
-	else if (c == _tty.c_cc[VKILL])  /* process kill character */
-#endif
-#if !defined(BSD) && !defined(USG5_0)
-	else if (c == killchar()) /* process kill character */
-#endif
+	else if (c == md_killchar()) /* process kill character */
 	{
 	    sp = buf;
 	    wmove(win, oy, ox);
@@ -326,7 +310,7 @@ option()
      */
     mvwaddstr(hw, LINES-1, 0, spacemsg);
     draw(hw);
-    wait_for(' ');
+    wait_for(hw,' ');
     clearok(cw, TRUE);
     touchwin(cw);
     after = FALSE;
