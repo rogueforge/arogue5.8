@@ -2,7 +2,7 @@
  * Functions for dealing with problems brought about by weapons
  *
  * Advanced Rogue
- * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
  * All rights reserved.
  *
  * Based on "Rogue: Exploring the Dungeons of Doom"
@@ -98,9 +98,14 @@ bool pr;
 		attach(lvl_obj, item);
 		return;
 	}
+
+
 	if (pr) {
-	    msg("The %s vanishes as it hits the ground.",
-		weaps[obj->o_which].w_name);		
+            if (obj->o_type == WEAPON) /* BUGFIX: Identification trick */
+                msg("The %s vanishes as it hits the ground.", 
+                    weaps[obj->o_which].w_name);
+            else
+                msg("%s vanishes as it hits the ground.", inv_name(obj,TRUE));
 	}
 	o_discard(item);
 }
@@ -145,8 +150,8 @@ char type;
 	register struct init_weps *iwp;
 
 	iwp = &weaps[type];
-	weap->o_damage = iwp->w_dam;
-	weap->o_hurldmg = iwp->w_hrl;
+	strcpy(weap->o_damage,iwp->w_dam);
+	strcpy(weap->o_hurldmg,iwp->w_hrl);
 	weap->o_launch = iwp->w_launch;
 	weap->o_flags = iwp->w_flags;
 	weap->o_weight = iwp->w_wght;
