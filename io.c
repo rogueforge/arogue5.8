@@ -14,6 +14,7 @@
 
 #include "curses.h"
 #include <ctype.h>
+#include <stdarg.h>
 #include "rogue.h"
 
 /*
@@ -25,10 +26,9 @@ static char msgbuf[BUFSIZ];
 static int newpos = 0;
 
 /*VARARGS1*/
-msg(fmt, args)
-char *fmt;
-char *args;
+msg(char *fmt, ...)
 {
+    va_list ap;
     /*
      * if the string is "", just clear the line
      */
@@ -42,18 +42,21 @@ char *args;
     /*
      * otherwise add to the message and flush it out
      */
-    doadd(fmt, args);
+    va_start(ap,fmt);
+    doadd(fmt, ap);
+    va_end(ap);
     endmsg();
 }
 
 /*
  * add things to the current message
  */
-addmsg(fmt, args)
-char *fmt;
-char *args;
+addmsg(char *fmt, ...)
 {
-    doadd(fmt, args);
+    va_list ap;
+    va_start(ap,fmt);
+    doadd(fmt, ap);
+    va_end(ap);
 }
 
 /*
@@ -78,17 +81,13 @@ endmsg()
     draw(cw);
 }
 
-doadd(fmt, args)
-char *fmt;
-char *args;
+doadd(char *fmt, va_list ap)
 {
-
     char newmsg[BUFSIZ];	/* make it ridiculously long */
     /*
      * Do the sprintf into newmsg and append to msgbuf
      */
-    sprintf(newmsg,fmt, args);
-    strcat(msgbuf, newmsg);
+    vsprintf(&msgbuf[newpos], fmt, ap);
     newpos = strlen(msgbuf);
 }
 
@@ -124,7 +123,7 @@ register struct thing *flgptr;
 	     * If it is a scroll, it might be a scare monster scroll
 	     * so we need to look it up to see what type it is.
 	     */
-	    if (flgptr || flgptr->t_ctype == C_MONSTER) {
+	    if (flgptr && flgptr->t_ctype == C_MONSTER) {
 		item = find_obj(y, x);
 		if (item != NULL &&
 		    (OBJPTR(item))->o_which==S_SCARE &&
