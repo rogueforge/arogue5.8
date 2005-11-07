@@ -1245,14 +1245,18 @@ rs_write_rooms(FILE *savef, struct room r[], int count)
         rs_write_coord_list(savef, r[n].r_exit);
 
         l = r[n].r_fires;
-        rs_write_int(savef, list_size(l));
+		i = list_size(l);
+        rs_write_int(savef, i);
 
-        while (l != NULL)
-        {
-            i = find_list_ptr(mlist,l->l_data);
-            rs_write_int(savef,i);
-            l = l->l_next;
-        }
+		if (i > 0)
+			while (l != NULL)
+			{
+				i = find_list_ptr(mlist,l->l_data);
+				rs_write_int(savef,i);
+				l = l->l_next;
+			}
+		else
+			i = 0;
     }
     
     return(WRITESTAT);
@@ -1715,22 +1719,43 @@ find_object_coord(struct linked_list *objlist, coord *c)
     return(-1);
 }
 
+coord *
+lookup_exit(int room, int exit)
+{
+    int count = 0;
+    struct linked_list *exitptr;
+    
+    if ((room == -1) || (exit == -1))
+        return(NULL);
+
+    for (exitptr = rooms[room].r_exit; exitptr; exitptr = next(exitptr)) {
+            if (count == exit)
+		return( DOORPTR(exitptr) );
+
+            count++;
+        }
+
+    return(NULL);
+}
+
 void
 rs_fix_thing(struct thing *t)
 {
     struct linked_list *item;
     struct thing *tp;
 
-    if (t->t_reserved < 0)
-        return;
-
-    item = get_list_item(mlist,t->t_reserved);
-
-    if (item != NULL)
+    if (t->t_reserved >= 0)
     {
-        tp = THINGPTR(item);
-        t->t_dest = &tp->t_pos;
+        item = get_list_item(mlist,t->t_reserved);
+
+        if (item != NULL)
+        {
+            tp = THINGPTR(item);
+            t->t_dest = &tp->t_pos;
+        }
     }
+    if ((t->t_reserved2 >= 0) && (t->t_reserved3 >= 0))
+        t->t_doorgoal = lookup_exit(t->t_reserved2, t->t_reserved3);
 }
 
 int 
@@ -1754,25 +1779,6 @@ find_room_exit(coord *c, int *room, int *exit)
     *exit = -1;
 
     return(0);
-}
-
-coord *
-lookup_exit(int room, int exit)
-{
-    int count = 0;
-    struct linked_list *exitptr;
-    
-    if ((room == -1) || (exit == -1))
-        return(NULL);
-
-    for (exitptr = rooms[room].r_exit; exitptr; exitptr = next(exitptr)) {
-            if (count == exit)
-		return( DOORPTR(exitptr) );
-
-            count++;
-        }
-
-    return(NULL);
 }
 
 int
@@ -1895,8 +1901,10 @@ rs_read_thing(int inf, struct thing *t)
             rs_read_short(inf, &t->t_quiet);
             rs_read_int(inf, &listid);
             rs_read_int(inf, &index);
-
-            t->t_doorgoal = lookup_exit(listid, index);
+	
+            t->t_reserved2 = listid;
+            t->t_reserved3 = index;
+            t->t_doorgoal  = NULL;
 
             rs_read_coord(inf, &t->t_pos);
             rs_read_coord(inf, &t->t_oldpos);
@@ -2079,7 +2087,7 @@ rs_write_scrolls(FILE *savef)
         rs_write_boolean(savef,s_know[i]);
         rs_write_string(savef,s_guess[i]);
     }
-    return(READSTAT);
+    return(WRITESTAT);
 }
 
 int
