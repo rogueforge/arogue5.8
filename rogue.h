@@ -276,7 +276,7 @@
 /*
  * Various constants
  */
-#define	PASSWD		"Not_for_pkj" /* Needs to be encrypted - GJB */
+#define	PASSWD		"SihQX7.LYSmbo"
 #define	BEARTIME	3
 #define	SLEEPTIME	4
 #define	FREEZETIME	6
@@ -851,6 +851,8 @@ struct thing {
     struct stats t_stats;		/* Physical description */
     struct stats maxstats;		/* maximum(or initial) stats */
     int    t_reserved;
+	int    t_reserved2;
+	int    t_reserved3;
 };
 
 /*
