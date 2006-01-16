@@ -371,7 +371,7 @@ char *message;
     touchwin(scr);
     wmove(scr, hero.y, hero.x);
     draw(scr);
-    wait_for(' ');
+    wait_for(scr,' ');
     clearok(cw, TRUE);
     touchwin(cw);
 }
@@ -386,7 +386,7 @@ char *message;
 {
 	mvwaddstr(scr,LINES-1,0,message);
 	draw(scr);
-	wait_for(' ');	
+	wait_for(scr,' ');	
 }
 
 
