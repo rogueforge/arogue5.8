@@ -120,7 +120,7 @@ bool thrown;
 		hit(weap, tp, NULL, mname, back_stab);
 
 	    /* If the player hit a rust monster, he better have a + weapon */
-	    if (on(*tp, CANRUST) && !thrown &&
+	    if (on(*tp, CANRUST) && !thrown && (weap != NULL) &&
 		weap->o_type != RELIC &&
 		(weap->o_flags & ISMETAL) &&
 		!(weap->o_flags & ISPROT) &&
