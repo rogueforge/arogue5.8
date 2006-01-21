@@ -98,7 +98,7 @@ bool thrown;
 	did_hit = FALSE;
 	mname = (on(player, ISBLIND)) ? "it" : monsters[tp->t_index].m_name;
 	if (!can_blink(tp) &&
-	    (weap->o_type == RELIC ||
+	    ( ((weap != NULL) && (weap->o_type == RELIC)) ||
 	     ((off(*tp, MAGICHIT) || weap->o_hplus > 0 || weap->o_dplus > 0) &&
 	      (off(*tp, BMAGICHIT) || weap->o_hplus > 1 || weap->o_dplus > 1) &&
 	      (off(*tp, CMAGICHIT) || weap->o_hplus > 2 || weap->o_dplus > 2)))
