@@ -99,9 +99,9 @@ bool thrown;
 	mname = (on(player, ISBLIND)) ? "it" : monsters[tp->t_index].m_name;
 	if (!can_blink(tp) &&
 	    ( ((weap != NULL) && (weap->o_type == RELIC)) ||
-	     ((off(*tp, MAGICHIT) || weap->o_hplus > 0 || weap->o_dplus > 0) &&
-	      (off(*tp, BMAGICHIT) || weap->o_hplus > 1 || weap->o_dplus > 1) &&
-	      (off(*tp, CMAGICHIT) || weap->o_hplus > 2 || weap->o_dplus > 2)))
+	     ((off(*tp, MAGICHIT)  || ((weap != NULL) && (weap->o_hplus > 0 || weap->o_dplus > 0)) ) &&
+	      (off(*tp, BMAGICHIT) || ((weap != NULL) && (weap->o_hplus > 1 || weap->o_dplus > 1)) ) &&
+	      (off(*tp, CMAGICHIT) || ((weap != NULL) && (weap->o_hplus > 2 || weap->o_dplus > 2)) ) ) )
 	    && roll_em(&player, tp, weap, thrown, cur_weapon, back_stab))
 	{
 	    did_hit = TRUE;
