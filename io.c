@@ -163,10 +163,17 @@ shoot_ok(ch)
 
 readchar()
 {
-    char c;
+    int ch;
 
-    fflush(stdout);
-    return( wgetch(cw) );
+    ch = md_readchar(cw);
+
+    if ((ch == 3) || (ch == 0))
+    {
+        quit(0);
+        return(27);
+    }
+
+    return(ch);
 }
 
 /*
