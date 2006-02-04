@@ -12,7 +12,7 @@
 # See the file LICENSE.TXT for full copyright and licensing information.
 #
 
-DISTNAME=arogue5.8-1
+DISTNAME=arogue5.8.2
 PROGRAM=arogue58
 
 O=o
