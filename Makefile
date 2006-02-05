@@ -117,7 +117,7 @@ debug.cygwin:
 	make CFLAGS="-g3 -DWIZARD" $(PROGRAM)
 
 dist.cygwin:
-#	make clean
+	make clean
 	make CRLIB="-static -lcurses" $(PROGRAM)
 	tar cf $(DISTNAME)-cygwin.tar $(PROGRAM).exe LICENSE.TXT
 	gzip -f $(DISTNAME)-cygwin.tar
@@ -134,11 +134,11 @@ dist.djgpp:
 
 debug.win32:
 	nmake O="obj" RM="-del" clean
-	nmake O="obj" CC="CL" CRLIB="pdcurses.lib user32.lib Advapi32.lib Ws2_32.lib" CFLAGS="-DWIZARD -DPDC_STATIC_BUILD -nologo -I.. -Ox -wd4033 -wd4716" $(PROGRAM)
+	nmake O="obj" CC="CL" CRLIB="pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-DWIZARD -nologo -I.. -Ox -wd4033 -wd4716" $(PROGRAM)
 
 dist.win32:
 	nmake O="obj" RM="-del" clean
-	nmake O="obj" CC="CL" CRLIB="pdcurses.lib user32.lib Advapi32.lib Ws2_32.lib" CFLAGS="-DPDC_STATIC_BUILD -nologo -I.. -Ox -wd4033 -wd4716" $(PROGRAM)
+	nmake O="obj" CC="CL" CRLIB="pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-nologo -I.. -Ox -wd4033 -wd4716" $(PROGRAM)
 	-del $(DISTNAME)-win32.zip
 	zip $(DISTNAME)-win32.zip $(PROGRAM).exe LICENSE.TXT
 
