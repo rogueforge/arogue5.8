@@ -13,18 +13,6 @@
  */
 
 #include "curses.h"
-#if defined(_WIN32)
-#undef MOUSE_MOVED
-#include <Windows.h>
-#include <Lmcons.h>
-#include <process.h>
-#elif defined(__DJGPP__)
-#include <process.h>
-#else
-#include <pwd.h>
-#include <sys/utsname.h>
-extern char *getpass(char *password);
-#endif
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <limits.h>
@@ -198,6 +186,7 @@ char **envp;
     cw = newwin(LINES, COLS, 0, 0);
     mw = newwin(LINES, COLS, 0, 0);
     hw = newwin(LINES, COLS, 0, 0);
+    keypad(cw,1);
 
     init_player();			/* Roll up the rogue */
     waswizard = wizard;
@@ -284,8 +273,9 @@ tstp(int a)
     fflush(stdout);
     kill(0, SIGTSTP);
     signal(SIGTSTP, tstp);
-    crmode();
+    raw();
     noecho();
+    keypad(cw,1);
     clearok(curscr, TRUE);
     touchwin(cw);
     draw(cw);

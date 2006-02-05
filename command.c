@@ -836,7 +836,8 @@ shell()
     printf(retstr);
     fflush(stdout);
     noecho();
-    crmode();
+    raw();
+    keypad(cw,1);
     in_shell = FALSE;
     wait_for(hw,'\n');
     clearok(cw, TRUE);
