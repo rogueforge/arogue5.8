@@ -199,7 +199,6 @@ bool max_monster;
     register char *ip, *hitp;
     register int i, min_intel, max_intel;
     register int num_dice, num_sides=8, num_extra=0;
-    char *strchr();
 
     attach(mlist, item);
     tp = THINGPTR(item);

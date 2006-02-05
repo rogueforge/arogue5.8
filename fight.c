@@ -744,7 +744,6 @@ bool back_stab;
     bool did_hit = FALSE;
     int prop_hplus, prop_dplus;
     int vampiric_damage;
-    char *strchr();
 
     /* Get statistics */
     att = &att_er->t_stats;

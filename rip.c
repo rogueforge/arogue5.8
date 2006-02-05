@@ -255,7 +255,6 @@ short monst;
 
     /* Get some values if this is an update */
     if (flags == UPDATE) {
-	unsigned long netread();
 	int errcheck, errors = 0;
 
 	upquest = (short) netread(&errcheck, sizeof(short), stdin);

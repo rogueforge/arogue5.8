@@ -45,10 +45,8 @@ char **argv;
 char **envp;
 {
     register char *env;
-    char *xcrypt();
     int lowtime;
     time_t now;
-    char *md_getroguedir();
     char *roguedir = md_getroguedir();
 
     md_init();

@@ -432,7 +432,7 @@ get_monst:
 passwd()
 {
     register char *sp, c;
-    char buf[LINELEN], *xcrypt();
+    char buf[LINELEN];
 
     msg("Wizard's Password:");
     mpos = 0;
