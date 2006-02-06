@@ -13,6 +13,8 @@
  */
 
 #define reg	register	/* register abbr.	*/
+#define NOOP(x) (x += 0)
+#define CCHAR(x) ( (char) (x & A_CHARTEXT) )
 
 /*
  * Maximum number of different things
@@ -947,7 +949,7 @@ char	*getenv(), *tr_name(), *new(),
 coord	*rndmove(), *can_shoot(), *fallpos();
 short	randmonster(), id_monst();
 void    quit(int sig), tstp(int sig), auto_save(int sig), bugkill(int sig), endit(int sig);
-int	wghtchk(), nohaste(), res_strength(),
+int	rnd(), wghtchk(), nohaste(), res_strength(),
 	doctor(), runners(), swander(), unconfuse(), unsee(), fumble(),
 	unclrhead(), unphase(), noslow(), rollwand(), stomach(), sight(),
 	unstink(), suffocate(), cure_disease(), un_itch(), shoot_bolt(),
@@ -959,7 +961,7 @@ bool	blue_light(), can_blink(), creat_mons(), add_pack(),
 long	check_level();
 void	byebye(int sig), genmonsters();
 int     land(), undance();
-
+char    *md_getroguedir();
 #ifdef CHECKTIME
 int checkout();
 #endif
