@@ -15,7 +15,7 @@
 #include "curses.h"
 #include "rogue.h"
 #include <ctype.h>
-
+#include <string.h>
 
 
 /*
@@ -128,7 +128,6 @@ bool treas;
     reg int i;
     reg struct room *rp = &rooms[0];
     reg struct linked_list *item;
-    reg struct object *obj;
     reg struct thing *mp;
     coord tp;
 
@@ -352,7 +351,7 @@ bool max_monster;
 	runto(tp, &hero);
     if (on(*tp, ISDISGUISE))
     {
-	char mch;
+	char mch = 0;
 
 	if (tp->t_pack != NULL)
 	    mch = (OBJPTR(tp->t_pack))->o_type;
@@ -424,7 +423,7 @@ register struct thing *tp;
 {
     register struct linked_list *item;
     register struct object *obj;
-    register int i, j, min_worth, nitems, goods, chance, which_item;
+    register int i, j, min_worth, nitems, goods = 0, chance, which_item;
     char buffer[LINELEN];
     struct {
 	int which;

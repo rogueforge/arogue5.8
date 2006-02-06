@@ -142,7 +142,7 @@ do_bag(item)
 register struct linked_list *item;
 {
 
-    register struct linked_list *titem;
+    register struct linked_list *titem = NULL;
     register struct object *obj;
     bool doit = TRUE;
 
@@ -443,8 +443,8 @@ use_emori()
 use_mm(which)
 int which;
 {
-    register struct object *obj;
-    register struct linked_list *item;
+    register struct object *obj = NULL;
+    register struct linked_list *item = NULL;
     bool cursed, blessed, is_mm;
     char buf[LINELEN];
 

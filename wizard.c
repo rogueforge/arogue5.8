@@ -29,7 +29,7 @@ int which_item, which_type;
     reg struct linked_list *item;
     reg struct object *obj;
     reg int wh;
-    reg char ch, newitem, newtype, whc, msz, *pt;
+    reg char ch, newitem, newtype = 0, whc, msz, *pt;
     WINDOW *thiswin;
 
     thiswin = cw;

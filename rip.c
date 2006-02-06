@@ -77,6 +77,7 @@ void
 byebye(sig)
 int sig;
 {
+    NOOP(sig);
     if (!isendwin()) {
         clear();
 	endwin();
@@ -167,8 +168,8 @@ short monst;
     register FILE *outf;
     register char *killer;
     register int prflags = 0;
-    register int fd, num_read;
-    short upquest, wintype, uplevel, uptype;	/* For network updating */
+    register int fd;
+    short upquest = 0, wintype = 0, uplevel = 0, uptype = 0;	/* For network updating */
     char upsystem[SYSLEN], uplogin[LOGLEN];
     char *thissys;	/* Holds the name of this system */
     char *compatstr=NULL; /* Holds scores for writing compatible score files */
@@ -287,7 +288,7 @@ short monst;
      * Insert player in list if need be
      */
     if (!waswizard) {
-	char *login;
+	char *login = NULL;
 
 	if (flags != UPDATE) {
 	    login = md_getusername();

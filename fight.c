@@ -14,6 +14,7 @@
 
 #include "curses.h"
 #include <ctype.h>
+#include <string.h>
 #include "rogue.h"
 
 #define CONF_DAMAGE	-1
@@ -34,9 +35,8 @@ static const struct matrix att_mat[5] = {
  *	The player attacks the monster.
  */
 
-fight(mp, mn, weap, thrown)
+fight(mp, weap, thrown)
 register coord *mp;
-char mn;
 struct object *weap;
 bool thrown;
 {
@@ -739,7 +739,7 @@ struct object *cur_weapon;
 bool back_stab;
 {
     register struct stats *att, *def;
-    register char *cp;
+    register char *cp = NULL;
     register int ndice, nsides, nplus, def_arm;
     bool did_hit = FALSE;
     int prop_hplus, prop_dplus;
@@ -796,7 +796,6 @@ bool back_stab;
 		case MUSTY_DAGGER:
 		    if (att != &pstats || /* Not player or good stats */
 			(str_compute() > 15 && dex_compute() > 15)) {
-			int bonuses;
 
 			hplus += 6;
 			dplus += 6;
@@ -1062,7 +1061,7 @@ register struct thing *tp;
 register char *er, *ee;
 bool back_stab;
 {
-    register char *s;
+    register char *s = NULL;
     char 
     	          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
@@ -1121,7 +1120,7 @@ register struct object *weapon;
 register struct thing *tp;
 register char *er, *ee;
 {
-    register char *s;
+    register char *s = NULL;
     char
     	          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
@@ -1208,7 +1207,7 @@ register short str;
  */
 hung_dam()
 {
-	reg int howmuch;
+	reg int howmuch = 0;
 
 	switch(hungry_state) {
 		case F_OKAY:
@@ -1399,7 +1398,7 @@ bool pr, points;
     check_residue(tp);
 
     if (points) {
-	long test;	/* For overflow check */
+	unsigned long test;	/* For overflow check */
 
 	test = pstats.s_exp + tp->t_stats.s_exp;
 
@@ -1452,7 +1451,7 @@ wield_weap(thrown, mp)
 struct object *thrown;
 struct thing *mp;
 {
-    int look_for,	/* The projectile weapon we are looking for */
+    int look_for = 0,	/* The projectile weapon we are looking for */
 	new_rate,	/* The rating of a prospective weapon */
         cand_rate = -1; /* Rating of current candidate -- higher is better */
     register struct linked_list *pitem;

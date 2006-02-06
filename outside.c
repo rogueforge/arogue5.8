@@ -206,4 +206,5 @@ void
 lake_check(place)
 coord *place;
 {
+    NOOP(place);
 }

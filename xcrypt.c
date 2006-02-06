@@ -440,7 +440,7 @@ do_des(l_in, r_in, l_out, r_out, count)
 	 *	l_in, r_in, l_out, and r_out are in pseudo-"big-endian" format.
 	 */
 	unsigned int	l, r, *kl, *kr, *kl1, *kr1;
-	unsigned int	f, r48l, r48r;
+	unsigned int	f = 0, r48l, r48r;
 	int		round;
 
 	if (count == 0) {

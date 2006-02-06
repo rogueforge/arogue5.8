@@ -28,8 +28,8 @@ add_pack(item, silent)
 register struct linked_list *item;
 bool silent;
 {
-    register struct linked_list *ip, *lp, *ap;
-    register struct object *obj, *op;
+    register struct linked_list *ip, *lp = NULL, *ap;
+    register struct object *obj, *op = NULL;
     register bool exact, from_floor;
 
     if (item == NULL)
@@ -476,7 +476,7 @@ int type;
     reg struct linked_list *item;
     reg struct object *obj;
     reg int cnt, ch, och;
-    struct linked_list *saveitem;
+    struct linked_list *saveitem = NULL;
 
     cnt = 0;
     if (list == NULL) {
@@ -498,7 +498,7 @@ int type;
     }
     else if (cnt == 1) {	/* only found one of 'em */
 	obj = OBJPTR(saveitem);
-	while(TRUE)  {
+	for(;;)  {
 	    if (purpose) {	/* Should we prompt the player? */
 		msg("%s what (* for the item)? ",purpose);
 		ch = tolower(readchar());
@@ -537,7 +537,7 @@ int type;
 
 	} 
     }
-    while (TRUE) {
+    for(;;) {
 	if (purpose) {
 	    msg("%s what? (* for list): ",purpose);
 	    ch = readchar();

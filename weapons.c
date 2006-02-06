@@ -76,7 +76,7 @@ bool pr;
 	register struct object *obj;
 	register struct room *rp;
 	register int i;
-	coord *fpos;
+	coord *fpos = NULL;
 
 	obj = OBJPTR(item);
 	/*
@@ -129,7 +129,7 @@ register struct thing *tp;
 		if (!isalpha(mvwinch(mw, y, x))) {
 			return(FALSE);
 		}
-		return(fight(&mp, winat(y, x), obj, TRUE));
+		return(fight(&mp, obj, TRUE));
 	} else {
 		if (!ce(mp, hero)) {
 			return(FALSE);
@@ -195,7 +195,7 @@ register struct thing *tp;
 	if (!dropcheck(obj)) return;	/* Can we get rid of it? */
 
 	if(!(obj->o_flags & ISMISL)) {
-	    while (TRUE) {
+	    for(;;) {
 		msg(terse ? "Really throw? (y or n): "
 			  : "Do you really want to throw %s? (y or n): ",
 				inv_name(obj, TRUE));

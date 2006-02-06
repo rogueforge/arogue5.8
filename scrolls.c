@@ -115,7 +115,7 @@ register int which;
 int flag;
 bool is_scroll;
 {
-    register struct object *obj, *nobj;
+    register struct object *obj = NULL, *nobj;
     register struct linked_list *item, *nitem;
     register int i,j;
     register char ch, nch;

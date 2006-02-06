@@ -34,7 +34,6 @@
 #include <Lmcons.h>
 #include <process.h>
 #include <shlobj.h>
-#include <Shlwapi.h>
 #include <sys/types.h>
 #undef MOUSE_MOVED
 #elif defined(__DJGPP__)
@@ -966,7 +965,7 @@ md_readchar(WINDOW *win)
     int mode = M_NORMAL;
     int mode2 = M_NORMAL;
 
-    while(1)
+    for(;;)
     {
         ch = wgetch(win);
 

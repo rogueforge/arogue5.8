@@ -432,6 +432,8 @@ command()
 void
 quit(int sig)
 {
+    NOOP(sig);
+
     /*
      * Reset the signal in case we got here via an interrupt
      */
@@ -531,7 +533,7 @@ register bool is_thief, door_chime;
 		    tp->tr_flags |= ISFOUND;
 
 		    /* Let's update the screen */
-		    if (mp != NULL && mvwinch(cw, y, x) == mch)
+		    if (mp != NULL && CCHAR(mvwinch(cw, y, x)) == mch)
 			mp->t_oldch = ch; /* Will change when monst moves */
 		    else mvwaddch(cw, y, x, ch);
 
@@ -854,7 +856,7 @@ bool mark;
 {
     register struct object *obj;
     register struct linked_list *item;
-    register char **guess, *elsewise;
+    register char **guess = NULL, *elsewise = NULL;
     register bool *know;
 
     if (mark) item = get_item(pack, "mark", ALL);

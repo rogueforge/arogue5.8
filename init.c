@@ -121,7 +121,6 @@ register int bound;
 init_colors()
 {
     register int i, j;
-    register char *str;
     bool used[NCOLORS];
 
     for(i = 0; i < NCOLORS; i++)
@@ -259,7 +258,7 @@ init_names()
 
 init_player()
 {
-    int stat_total, ch, wpt, i, j;
+    int stat_total, ch = 0, wpt = 0, i, j;
     struct linked_list *weap_item, *armor_item, *food_item;
     struct object *obj;
     char *class;
@@ -462,7 +461,6 @@ init_stones()
 {
     register int i, j;
     bool used[NSTONES];
-    register char *str;
 
     for (i = 0; i < NSTONES; i++)
         used[i] = FALSE;

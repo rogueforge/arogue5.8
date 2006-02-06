@@ -27,7 +27,7 @@ int which;
 int flag;
 {
     register struct linked_list *item;
-    register struct object *obj;
+    register struct object *obj = NULL;
     register struct thing *tp;
     register int y, x;
     struct linked_list *nitem;
@@ -204,7 +204,7 @@ int flag;
 		}
 
 		if (which == WS_POLYMORPH) {
-		    register struct linked_list *pitem, *nexti;
+		    register struct linked_list *pitem;
 
 		    delta.x = x;
 		    delta.y = y;
@@ -325,7 +325,7 @@ int flag;
 		    strcpy(strike.o_damage,"3d8");
 		else
 		    strcpy(strike.o_damage,"2d8");
-		fight(&delta, ch, &strike, FALSE);
+		fight(&delta, &strike, FALSE);
 	    }
 	}
 	case WS_SLOW_M:
@@ -794,7 +794,7 @@ short reason;
 char *name;
 int damage;
 {
-    register char dirch, ch;
+    register char dirch = 0, ch;
     register bool used, change;
     register short y, x, bounces;
     coord pos;

@@ -246,7 +246,7 @@ bool
 maze_view(y, x)
 int y, x;
 {
-    register int start, goal, delta, ycheck, xcheck, absy, absx, see_radius;
+    register int start, goal, delta, ycheck = 0, xcheck = 0, absy, absx, see_radius;
     register bool row;
     char ch;	/* What we are standing on (or near) */
 

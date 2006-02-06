@@ -216,7 +216,7 @@ bool cursed;
 lower_level(who)
 short who;
 {
-    int fewer, nsides;
+    int fewer, nsides = 0;
 
     if (--pstats.s_lvl == 0)
 	death(who);		/* All levels gone */
@@ -242,7 +242,7 @@ int which;
 int flag;
 bool is_potion;
 {
-    register struct object *obj;
+    register struct object *obj = NULL;
     register struct linked_list *item, *titem;
     register struct thing *th;
     bool cursed, blessed;

@@ -43,10 +43,10 @@ register coord *tc;
 {
     register struct trap *tp;
     register char ch;
-    register const char *mname;
+    register const char *mname = NULL;
     register bool is_player = (th == &player),
 	          can_see;
-    register struct linked_list *mitem;
+    register struct linked_list *mitem = NULL;
 
 
     /* Can the player see the creature? */
@@ -424,7 +424,7 @@ int dy, dx;
 {
     int legal=0;		/* Number of legal alternatives */
     register int y, x,		/* Indexes though possible positions */
-		 locy, locx;	/* Hold delta of chosen location */
+		 locy = 0, locx = 0;	/* Hold delta of chosen location */
 
     /* New position */
     nh.y = hero.y + dy;
@@ -814,7 +814,7 @@ int dy, dx;
 	if (player.t_ctype == C_FIGHTER)
 	   i += pstats.s_lvl/10;
 	while (i--)
-	    fight(&nh, ch, cur_weapon, FALSE);
+	    fight(&nh, cur_weapon, FALSE);
 	return;
     }
 
@@ -986,7 +986,7 @@ coord *cp;
 	{
 	    for (k = 0; k < rp->r_max.x; k++)
 	    {
-		bool see_here, see_before;
+		bool see_here = 0, see_before = 0;
 
 		/* Is this in the give area -- needed for maze */
 		if ((j < jlow || j >= jhigh) && (k < klow || k >= khigh))
@@ -1204,7 +1204,7 @@ register int y, x;
 {
     register bool is_player = (tp == &player);
     register char selection = rnd(7) + '1';
-    register char ch, och;
+    register char ch = 0, och;
     int thief_bonus = 0;
     int s_dext;
 

@@ -212,8 +212,10 @@ char **envp;
  *	Exit the program abnormally.
  */
 void
-endit(int a)
+endit(int sig)
 {
+    NOOP(sig);
+
     fatal("Ok, if you want to exit that badly, I'll have to allow it\n");
 }
 

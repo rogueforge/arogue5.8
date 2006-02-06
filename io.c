@@ -83,7 +83,6 @@ endmsg()
 
 doadd(char *fmt, va_list ap)
 {
-    char newmsg[BUFSIZ];	/* make it ridiculously long */
     /*
      * Do the sprintf into newmsg and append to msgbuf
      */
@@ -185,7 +184,7 @@ status(display)
 bool display;	/* is TRUE, display unconditionally */
 {
     register struct stats *stat_ptr, *max_ptr;
-    register int oy, ox, temp;
+    register int oy = 0, ox = 0, temp;
     register char *pb;
     static char buf[LINELEN];
     static int hpwidth = 0, s_hungry = -1;

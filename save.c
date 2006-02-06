@@ -89,10 +89,12 @@ gotfile:
  * recieved
  */
 void
-auto_save(int a)
+auto_save(int sig)
 {
     register FILE *savef;
     register int i;
+
+    NOOP(sig);
 
     for (i = 0; i < NSIG; i++)
 	signal(i, SIG_IGN);
@@ -110,7 +112,6 @@ bool
 save_file(savef)
 register FILE *savef;
 {
-    register unsigned num_to_write, num_written;
     int ret;
     int slines = LINES;
     int scols  = COLS;
@@ -145,8 +146,7 @@ char **envp;
 #ifndef _AIX
     extern char **environ;
 #endif
-    char buf[LINELEN],
-	 *newterm;		/* For new terminal type */
+    char buf[LINELEN];
     STAT sbuf2;
     int oldcol, oldline;	/* Old number of columns and lines */
 

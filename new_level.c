@@ -19,17 +19,17 @@
 new_level(ltype)
 LEVTYPE	ltype;		/* designates type of level to create */
 {
-    register int rm, i, cnt;
+    register int rm = 0, i, cnt;
     register char ch;
     register struct linked_list *item;
     register struct thing *tp;
     register struct object *obj;
     int waslit = 0;	/* Was the previous outside level lit? */
-    int starty, startx, deltay, deltax;
-    bool fresh=TRUE, vert, top;
+    int starty = 0, startx = 0, deltay = 0, deltax = 0;
+    bool fresh=TRUE, vert = 0, top;
     struct room *rp;
     struct linked_list *nitem, *savmonst=NULL, *savitems=NULL;
-    coord stairs;
+    coord stairs = { 0, 0 };
 
     if (wizard) {
 	msg("Turns: %d", turns);	/* Number of turns for last level */

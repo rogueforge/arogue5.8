@@ -211,7 +211,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 	     (shoot_dir = can_shoot(er, ee))	&&
 	     !on(player, ISINWALL)		&&
 	     (rnd(100) < 75)) {
-		register char *breath;
+		register char *breath = NULL;
 
 		damage = tp->t_stats.s_hpt;
 		/* Will it breathe at random */

@@ -130,14 +130,12 @@ list_size(struct linked_list *l)
 int
 rs_write(FILE *savef, void *ptr, int size)
 {
-    if (!write_error)
-        encwrite(ptr,size,savef);
+    if (write_error)
+	return(WRITESTAT);
 
-    if (0)
+    if (encwrite(ptr,size,savef) != size)
         write_error = TRUE;
         
-    assert(write_error == 0);
-
     return(WRITESTAT);
 }
 
@@ -781,7 +779,6 @@ rs_read_string_index(int inf, char *master[], int maxindex, char **str)
 int
 rs_read_strings(int inf, char **s, int count, int max)
 {
-    int len   = 0;
     int n     = 0;
     int value = 0;
     
@@ -817,8 +814,7 @@ rs_read_new_strings(int inf, char **s, int count)
     {
         if (value != count)
         {
-            printf("Incorrect number of new strings in block. %d > %d.",
-                value,count);abort();
+            printf("Incorrect number of new strings in block. %d > %d.",value,count);
             printf("Sorry, invalid save game format");
             format_error = TRUE;
         }
@@ -1265,7 +1261,7 @@ rs_write_rooms(FILE *savef, struct room r[], int count)
 int
 rs_read_rooms(int inf, struct room *r, int count)
 {
-    int value = 0, n = 0, i = 0, index = 0, id = 0;
+    int value = 0, n = 0, i = 0, index = 0;
     struct linked_list *fires = NULL, *item = NULL;
 
     if (rs_read_int(inf,&value) != 0)
@@ -1669,12 +1665,15 @@ rs_read_monsters(int inf, struct monster *m, int count)
         }
         else if (rs_read_int(inf, &value) != 0)
         {
-            for(n=0;n<value;n++)
-            {
-                rs_read_boolean(inf, &m[n].m_normal);
-                rs_read_boolean(inf, &m[n].m_wander);
-                rs_read_short(inf, &m[n].m_numsum);
-            }
+	    if (count != value)
+		format_error = TRUE;
+	    else
+                for(n=0;n<value;n++)
+	        {
+	            rs_read_boolean(inf, &m[n].m_normal);
+		    rs_read_boolean(inf, &m[n].m_wander);
+		    rs_read_short(inf, &m[n].m_numsum);
+		}
         }
         else
             format_error = TRUE;
@@ -1863,7 +1862,7 @@ rs_write_thing(FILE *savef, struct thing *t)
         rs_write_int(savef,0);
     }
     
-    rs_write_longs(savef, t->t_flags, 16);
+    rs_write_ulongs(savef, t->t_flags, 16);
     rs_write_object_list(savef, t->t_pack);
     rs_write_stats(savef, &t->t_stats);
     rs_write_stats(savef, &t->maxstats);
@@ -1952,7 +1951,7 @@ rs_read_thing(int inf, struct thing *t)
             else
                 t->t_dest = NULL;
 
-            rs_read_longs(inf, t->t_flags, 16);
+            rs_read_ulongs(inf, t->t_flags, 16);
             rs_read_object_list(inf, &t->t_pack);
             rs_read_stats(inf, &t->t_stats);
             rs_read_stats(inf, &t->maxstats);
@@ -2317,7 +2316,6 @@ rs_save_file(FILE *savef)
 rs_restore_file(int inf)
 {
     int i;
-    bool junk;
     int endian = 0x01020304;
     mybig_endian = ( *((char *)&endian) == 0x01 );
     

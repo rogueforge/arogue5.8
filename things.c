@@ -327,7 +327,7 @@ register struct object *obj;
 drop(item)
 struct linked_list *item;
 {
-    register char ch;
+    register char ch = 0;
     register struct linked_list *obj, *nobj;
     register struct object *op;
 

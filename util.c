@@ -98,7 +98,7 @@ bool get_spells;
     register int i, j, add = 0;
     register unsigned long exp;
     long retval;	/* Return value */
-    int nsides;
+    int nsides = 0;
 
     /* See if we are past the doubling stage */
     exp = e_levels[player.t_ctype].cap;
@@ -740,7 +740,7 @@ bool runend;	/* At end of a run -- for mazes */
 raise_level(get_spells)
 bool get_spells;
 {
-    long test;	/* Next level -- be sure it is not an overflow */
+    unsigned long test;	/* Next level -- be sure it is not an overflow */
 
     test = check_level(FALSE);	/* Get next boundary */
 
@@ -861,7 +861,7 @@ char *
 tr_name(ch)
 char ch;
 {
-    register char *s;
+    register char *s = NULL;
 
     switch (ch)
     {

@@ -395,7 +395,7 @@ unchoke()
 alchemy(obj)
 register struct object *obj;
 {
-    register struct object *tobj;
+    register struct object *tobj = NULL;
     register struct linked_list *item;
 
     /*
