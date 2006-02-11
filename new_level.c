@@ -77,22 +77,22 @@ LEVTYPE	ltype;		/* designates type of level to create */
 		if (vert)
 		    for (j=1; j<COLS-1; j++) {
 			if (top) {
-			    cch = mvinch(i+2, j);
+			    cch = CCHAR( mvinch(i+2, j) );
 			    mvaddch(LINES-6+i, j, cch);
 			}
 			else {
-			    cch = mvinch(LINES-4-i, j);
+			    cch = CCHAR( mvinch(LINES-4-i, j) );
 			    mvaddch(4-i, j, cch);
 			}
 		    }
 		else
 		    for (j=2; j<LINES-3; j++) {
 			if (top) {
-			    cch = mvinch(j, i+1);
+			    cch = CCHAR( mvinch(j, i+1) );
 			    mvaddch(j, COLS-4+i, cch);
 			}
 			else {
-			    cch = mvinch(j, COLS-2-i);
+			    cch = CCHAR( mvinch(j, COLS-2-i) );
 			    mvaddch(j, 3-i, cch);
 			}
 		    }
@@ -271,7 +271,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 		rnd_pos(&rooms[rm], &tp->t_pos);
 	    } until (cnt++ > 5000 || winat(tp->t_pos.y, tp->t_pos.x) == FLOOR);
 	    mvwaddch(mw, tp->t_pos.y, tp->t_pos.x, tp->t_type);
-	    tp->t_oldch = mvwinch(cw, tp->t_pos.y, tp->t_pos.x);
+	    tp->t_oldch = CCHAR( mvwinch(cw, tp->t_pos.y, tp->t_pos.x) );
 
 	    /*
 	     * If it has a fire, mark it
@@ -295,7 +295,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 	nitem = next(item);
 	tp = THINGPTR(item);
 	mvwaddch(mw, tp->t_pos.y, tp->t_pos.x, tp->t_type);
-	tp->t_oldch = mvwinch(cw, tp->t_pos.y, tp->t_pos.x);
+	tp->t_oldch = CCHAR( mvwinch(cw, tp->t_pos.y, tp->t_pos.x) );
 
 	/*
 	 * If it has a fire, mark it
