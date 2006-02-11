@@ -268,8 +268,8 @@ bool is_potion;
 	/*
 	 * Calculate the effect it has on the poor guy.
 	 */
-	cursed = obj->o_flags & ISCURSED;
-	blessed = obj->o_flags & ISBLESSED;
+	cursed = (obj->o_flags & ISCURSED) != 0;
+	blessed = (obj->o_flags & ISBLESSED) != 0;
 
 	which = obj->o_which;
     }
