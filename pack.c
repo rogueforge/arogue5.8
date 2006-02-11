@@ -24,14 +24,17 @@ char outstring[512];	/* ridiculously long string for use with msg */
  * use it as the linked_list pointer instead of gettting it off the ground.
  */
 bool
-add_pack(item, silent)
-register struct linked_list *item;
+add_pack(item, silent, packret)
+register struct linked_list *item, **packret;
 bool silent;
 {
     register struct linked_list *ip, *lp = NULL, *ap;
     register struct object *obj, *op = NULL;
     register bool exact, from_floor;
 
+    if (packret != NULL)
+	*packret = NULL;
+    
     if (item == NULL)
     {
 	from_floor = TRUE;
@@ -293,6 +296,8 @@ picked_up:
     }
 
     updpack(FALSE);
+    if (packret != NULL)
+	*packret = item;
     return(TRUE);
 }
 
@@ -401,7 +406,7 @@ char ch;
 	case RING:
 	case STICK:
 	case RELIC:
-	    while (add_pack(NULL, FALSE));	/* pick up everything there */
+	    while (add_pack(NULL, FALSE, NULL));	/* pick up everything there */
 	    break;
     }
 }
@@ -1063,7 +1068,7 @@ register y, x;
 
     /* One thing there */
     else if (num_there == 1) {
-	add_pack(FALSE, FALSE);
+	add_pack(FALSE, FALSE, NULL);
 	return(1);
     }
 
@@ -1097,7 +1102,7 @@ register y, x;
 		break;
 	    }
 	    if (ch == '*') {
-		while (add_pack(NULL, TRUE));	/* pick up everything there */
+		while (add_pack(NULL, TRUE, NULL));	/* pick up everything there */
 		return(num_there);
 	    }
 	    /* ch has item to get from list */
@@ -1118,7 +1123,7 @@ register y, x;
 	    }
 	    else {
 		detach(lvl_obj, item);
-		if (add_pack(item, FALSE)) {
+		if (add_pack(item, FALSE, NULL)) {
 		    /*
 		     * There should always be at least one item left since we
 		     * handle the one item case up above.  But it never hurts
