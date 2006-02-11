@@ -67,8 +67,8 @@ int flag;
 	else {
 	    which = obj->o_which;
 	    ws_know[which] = TRUE;
-	    cursed = obj->o_flags & ISCURSED;
-	    blessed = obj->o_flags & ISBLESSED;
+	    cursed = (obj->o_flags & ISCURSED) != 0;
+	    blessed = (obj->o_flags & ISBLESSED) != 0;
 	    is_stick = TRUE;
 	}
     }
