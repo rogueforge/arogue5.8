@@ -461,8 +461,8 @@ int which;
 	    return;
 
 	obj = OBJPTR(item);
-	cursed = obj->o_flags & ISCURSED;
-	blessed = obj->o_flags & ISBLESSED;
+	cursed = (obj->o_flags & ISCURSED) != 0;
+	blessed = (obj->o_flags & ISBLESSED) != 0;
 	which = obj->o_which;
     }
 
