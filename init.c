@@ -306,7 +306,7 @@ init_player()
 		weap_item = spec_item(WEAPON, SWORD, 5, 5);
 	    obj = OBJPTR(weap_item);
 	    obj->o_flags |= ISKNOW;
-	    add_pack(weap_item, TRUE);
+	    add_pack(weap_item, TRUE, NULL);
 	    cur_weapon = obj;
 	    j = PLATE_ARMOR;
 	    if (player.t_ctype == C_THIEF)
@@ -315,7 +315,7 @@ init_player()
 	    obj = OBJPTR(armor_item);
 	    obj->o_flags |= (ISKNOW | ISPROT);
 	    obj->o_weight = armors[j].a_wght;
-	    add_pack(armor_item, TRUE);
+	    add_pack(armor_item, TRUE, NULL);
 	    cur_armor = obj;
 	    purse += 10000;
     }
@@ -430,10 +430,10 @@ init_player()
 	} while(wgetch(hw) == 'y');
 
 	obj = OBJPTR(weap_item);
-	add_pack(weap_item, TRUE);
+	add_pack(weap_item, TRUE, NULL);
 	cur_weapon = obj;
 	obj = OBJPTR(armor_item);
-	add_pack(armor_item, TRUE);
+	add_pack(armor_item, TRUE, NULL);
 	cur_armor = obj;
     }
     /*
@@ -442,7 +442,7 @@ init_player()
     food_item = spec_item(FOOD, 0, 0, 0);
     obj = OBJPTR(food_item);
     obj->o_weight = things[TYP_FOOD].mi_wght;
-    add_pack(food_item, TRUE);
+    add_pack(food_item, TRUE, NULL);
     pstats.s_arm = 10;
     max_stats = pstats;
 }

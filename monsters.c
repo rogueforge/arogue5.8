@@ -718,7 +718,7 @@ register struct thing *tp;
 
     }
 
-    if (add_pack(item, FALSE) == FALSE) {
+    if (add_pack(item, FALSE, NULL) == FALSE) {
 
 	obj->o_pos = hero;
 	fall(item, TRUE);

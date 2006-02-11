@@ -348,7 +348,7 @@ command()
 			     */
 			    if(cur_weapon==NULL || cur_weapon->o_type!=RELIC) {
 				item = spec_item(WEAPON, TWOSWORD, 5, 5);
-				add_pack(item, TRUE);
+				add_pack(item, TRUE, NULL);
 				cur_weapon = OBJPTR(item);
 				cur_weapon->o_flags |= (ISKNOW | ISPROT);
 			    }
@@ -363,7 +363,7 @@ command()
 			    obj->o_flags |= (ISKNOW | ISPROT);
 			    obj->o_weight = armors[PLATE_ARMOR].a_wght;
 			    cur_armor = obj;
-			    add_pack(item, TRUE);
+			    add_pack(item, TRUE, NULL);
 			    purse += 20000;
 			}
 			otherwise :

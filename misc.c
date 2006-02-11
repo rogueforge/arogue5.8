@@ -133,7 +133,7 @@ register struct linked_list *item;
     }
     bag->o_ac--;
     detach(bag->contents, item);
-    if (!add_pack(item, FALSE))
+    if (!add_pack(item, FALSE, NULL))
 	put_contents(bag, item);
 }
 
