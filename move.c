@@ -218,7 +218,7 @@ register coord *tc;
 
 		/* Put it there */
 		mvwaddch(mw, th->t_pos.y, th->t_pos.x, th->t_type);
-		th->t_oldch = mvwinch(cw, th->t_pos.y, th->t_pos.x);
+		th->t_oldch = CCHAR( mvwinch(cw, th->t_pos.y, th->t_pos.x) );
 		/*
 		 * check to see if room that creature appears in should
 		 * light up
@@ -707,7 +707,7 @@ int dy, dx;
     }
     if (running && ce(hero, nh))
 	after = running = FALSE;
-    ch = winat(nh.y, nh.x);
+    ch = CCHAR( winat(nh.y, nh.x) );
 
     /* Take care of hero trying to move close to something frightening */
     if (on(player, ISFLEE)) {
@@ -831,22 +831,22 @@ int dy, dx;
 		case 'h':
 		case 'l':
 		    if (old_hero.y + 1 < LINES - 2) {
-			wall_check = winat(old_hero.y + 1, old_hero.x);
+			wall_check = CCHAR( winat(old_hero.y + 1, old_hero.x) );
 			if (!isrock(wall_check)) call_light = TRUE;
 		    }
 		    if (old_hero.y - 1 > 0) {
-			wall_check = winat(old_hero.y - 1, old_hero.x);
+			wall_check = CCHAR( winat(old_hero.y - 1, old_hero.x) );
 			if (!isrock(wall_check)) call_light = TRUE;
 		    }
 		    break;
 		case 'j':
 		case 'k':
 		    if (old_hero.x + 1 < COLS) {
-			wall_check = winat(old_hero.y, old_hero.x + 1);
+			wall_check = CCHAR( winat(old_hero.y, old_hero.x + 1) );
 			if (!isrock(wall_check)) call_light = TRUE;
 		    }
 		    if (old_hero.x - 1 >= 0) {
-			wall_check = winat(old_hero.y, old_hero.x - 1);
+			wall_check = CCHAR( winat(old_hero.y, old_hero.x - 1) );
 			if (!isrock(wall_check)) call_light = TRUE;
 		    }
 		    break;
@@ -866,7 +866,7 @@ int dy, dx;
     else if (rp != NULL && orp == NULL){/* Entering a room */
 	light(&hero);
     }
-    ch = winat(old_hero.y, old_hero.x);
+    ch = CCHAR( winat(old_hero.y, old_hero.x) );
     wmove(cw, unc(old_hero));
     waddch(cw, ch);
     wmove(cw, unc(hero));
@@ -960,9 +960,9 @@ coord *cp;
 
 	    /* If we are looking at the hero in a rock, broaden our sights */
 	    if (&hero == cp || &player.t_oldpos == cp) {
-		ch = winat(hero.y, hero.x);
+		ch = CCHAR( winat(hero.y, hero.x) );
 		if (isrock(ch)) see_radius = 2;
-		ch = winat(player.t_oldpos.y, player.t_oldpos.x);
+		ch = CCHAR( winat(player.t_oldpos.y, player.t_oldpos.x) );
 		if (isrock(ch)) see_radius = 2;
 	    }
 
@@ -1035,7 +1035,7 @@ coord *cp;
 
 		    /* Previously not seen -- now can see it */
 		    if (tp->t_oldch == ' ' && cansee(tp->t_pos.y, tp->t_pos.x)) 
-			tp->t_oldch = mvinch(y, x);
+			tp->t_oldch = CCHAR( mvinch(y, x) );
 
 		    /* Previously seen -- now can't see it */
 		    else if (!cansee(tp->t_pos.y, tp->t_pos.x) &&
@@ -1067,8 +1067,8 @@ coord *cp;
 		    on(player, ISBLIND) 	||
 		    (rp->r_flags & FORCEDARK)	||
 		    (levtype == MAZELEV && !see_here && see_before)) {
-		    sch = mvwinch(cw, y, x);	/* What's seen */
-		    rch = mvinch(y, x);	/* What's really there */
+		    sch = CCHAR( mvwinch(cw, y, x) );	/* What's seen */
+		    rch = CCHAR( mvinch(y, x) );	/* What's really there */
 		    switch (rch) {
 			case DOOR:
 			case SECRETDOOR:
@@ -1202,7 +1202,7 @@ register int y, x;
     int thief_bonus = 0;
     int s_dext;
 
-    switch (och = mvinch(y, x)) {
+    switch (och = CCHAR( mvinch(y, x) )) {
 	case WALL:
 	case FLOOR:
 	case PASSAGE:
@@ -1333,7 +1333,7 @@ register int y, x;
 show(y, x)
 register int y, x;
 {
-    register char ch = winat(y, x);
+    register char ch = CCHAR( winat(y, x) );
     register struct linked_list *it;
     register struct thing *tp;
 
@@ -1355,10 +1355,10 @@ register int y, x;
 	else if (invisible(tp)) {
 	    /* We can't see surprise-type creatures through "see invisible" */
 	    if (off(player,CANSEE) || on(*tp,CANSURPRISE))
-		ch = mvwinch(stdscr, y, x); /* Invisible */
+		ch = CCHAR( mvwinch(stdscr, y, x) ); /* Invisible */
 	}
 	else if (on(*tp, CANINWALL)) {
-	    if (isrock(mvwinch(stdscr, y, x))) ch = winch(stdscr); /* As Xorn */
+	    if (isrock(mvwinch(stdscr, y, x))) ch = CCHAR( winch(stdscr) ); /* As Xorn */
 	}
     }
     return ch;
