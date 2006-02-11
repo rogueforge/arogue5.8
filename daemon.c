@@ -122,6 +122,9 @@ reg int (*func)();
 	 * Take it out of the list
 	 */
 	dev->d_type = EMPTY;
+	dev->d_arg = 0;
+	dev->d_func = NULL;
+	dev->d_time = 0;
 	demoncnt -= 1;			/* update count */
 }
 
@@ -139,11 +142,11 @@ reg int flag;
 	/*
 	 * Loop through the devil list
 	 */
-	for (dev = d_list; dev < &d_list[MAXDAEMONS]; dev++)
+	for (dev = d_list; dev <= &d_list[MAXDAEMONS-1]; dev++)
 	/*
 	 * Executing each one, giving it the proper arguments
 	 */
-		if (dev->d_type == flag && dev->d_time == DAEMON)
+		if (dev->d_func != NULL && dev->d_type == flag && dev->d_time == DAEMON)
 			(*dev->d_func)(dev->d_arg);
 }
 
@@ -195,6 +198,9 @@ reg int (*func)();
 	if ((wire = find_slot(func)) == NULL)
 		return;
 	wire->d_type = EMPTY;
+	wire->d_func = NULL;
+	wire->d_arg = 0;
+	wire->d_time = 0;
 	fusecnt -= 1;
 }
 
@@ -211,7 +217,7 @@ reg int flag;
 	/*
 	 * Step though the list
 	 */
-	for (wire = f_list; wire < &d_list[MAXFUSES]; wire++) {
+	for (wire = f_list; wire <= &f_list[MAXFUSES-1]; wire++) {
 	/*
 	 * Decrementing counters and starting things we want.  We also need
 	 * to remove the fuse from the list once it has gone off.
@@ -219,7 +225,8 @@ reg int flag;
 	    if(flag == wire->d_type && wire->d_time > 0	&&
 	      --wire->d_time == 0) {
 		wire->d_type = EMPTY;
-		(*wire->d_func)(wire->d_arg);
+		if (wire->d_func != NULL)
+		    (*wire->d_func)(wire->d_arg);
 		fusecnt -= 1;
 	    }
 	}
