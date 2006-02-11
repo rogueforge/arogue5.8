@@ -250,7 +250,7 @@ int y, x;
     if (absx < 0) absx = -absx;
 
     /* If we are standing in a wall, we can see a bit more */
-    switch (ch = winat(hero.y, hero.x)) {
+    switch (ch = CCHAR( winat(hero.y, hero.x) )) {
 	case '|':
 	case '-':
 	case WALL:
