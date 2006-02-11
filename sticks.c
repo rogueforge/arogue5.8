@@ -158,7 +158,7 @@ int flag;
 		y += delta.y;
 		x += delta.x;
 	    }
-	    if (isalpha(monster = mvwinch(mw, y, x))) {
+	    if (isalpha(monster = CCHAR( mvwinch(mw, y, x) ))) {
 		register struct room *rp;
 
 		item = find_mons(y, x);
@@ -277,7 +277,7 @@ int flag;
 		    mvwaddch(mw, y, x, ' ');
 		    mvwaddch(mw, tp->t_pos.y, tp->t_pos.x, monster);
 		    if (tp->t_pos.y != y || tp->t_pos.x != x)
-			tp->t_oldch = mvwinch(cw, tp->t_pos.y, tp->t_pos.x);
+			tp->t_oldch = CCHAR( mvwinch(cw, tp->t_pos.y, tp->t_pos.x) );
 		    /*
 		     * check to see if room that creature appears in should
 		     * light up
@@ -316,7 +316,7 @@ int flag;
 
 	    delta.y += hero.y;
 	    delta.x += hero.x;
-	    ch = winat(delta.y, delta.x);
+	    ch = CCHAR( winat(delta.y, delta.x) );
 	    if (isalpha(ch))
 	    {
 		strike = *obj;
@@ -406,11 +406,11 @@ int flag;
 	    do {
 		y1 += delta.y;
 		x1 += delta.x;
-		ch = winat(y1,x1);
+		ch = CCHAR( winat(y1,x1) );
 	    } while (ch == PASSAGE || ch == FLOOR);
 	    for (m1 = x1 - 1 ; m1 <= x1 + 1 ; m1++) {
 		for(m2 = y1 - 1 ; m2 <= y1 + 1 ; m2++) {
-		    ch = winat(m2,m1);
+		    ch = CCHAR( winat(m2,m1) );
 		    if (m1 == hero.x && m2 == hero.y)
 			continue;
 		    if (ch != ' ') {
@@ -580,7 +580,7 @@ int flag;
 		    }
 		    for (m1=tp->t_pos.x-1 ; m1 <= tp->t_pos.x+1 ; m1++) {
 			for(m2=tp->t_pos.y-1 ; m2<=tp->t_pos.y+1 ; m2++) {
-			    ch = winat(m2,m1);
+			    ch = CCHAR( winat(m2,m1) );
 			    if (shoot_ok(ch) && ch != PLAYER) {
 				mp.x = m1;	/* create it */
 				mp.y = m2;
@@ -817,9 +817,9 @@ int damage;
     bounces = 0;	/* No bounces yet */
     for (y = 0; y < BOLT_LENGTH && !used; y++)
     {
-	ch = winat(pos.y, pos.x);
+	ch = CCHAR( winat(pos.y, pos.x) );
 	spotpos[y].place = pos;
-	spotpos[y].oldch = mvwinch(cw, pos.y, pos.x);
+	spotpos[y].oldch = CCHAR( mvwinch(cw, pos.y, pos.x) );
 
 	/* Are we at hero? */
 	if (ce(pos, hero)) goto at_hero;
@@ -835,8 +835,8 @@ int damage;
 		    dir.x = -dir.x;
 		}
 		else {
-		    char chx = mvinch(pos.y-dir.y, pos.x),
-			 chy = mvinch(pos.y, pos.x-dir.x);
+		    char chx = CCHAR( mvinch(pos.y-dir.y, pos.x) ),
+			 chy = CCHAR( mvinch(pos.y, pos.x-dir.x) );
 		    bool anychange = FALSE; /* Did we change anthing */
 
 		    if (chy == WALL || chy == SECRETDOOR ||
@@ -973,7 +973,7 @@ int damage;
 				killed(item, FALSE, get_points);
 
 				/* Replace the screen character */
-				spotpos[y].oldch = mvwinch(cw, pos.y, pos.x);
+				spotpos[y].oldch = CCHAR( mvwinch(cw, pos.y, pos.x) );
 
 				mdead = TRUE;
 			    }
