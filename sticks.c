@@ -797,6 +797,7 @@ int damage;
     register char dirch = 0, ch;
     register bool used, change;
     register short y, x, bounces;
+    bool mdead = FALSE;
     coord pos;
     struct {
 	coord place;
@@ -974,7 +975,7 @@ int damage;
 				/* Replace the screen character */
 				spotpos[y].oldch = mvwinch(cw, pos.y, pos.x);
 
-				monst_dead = item;
+				mdead = TRUE;
 			    }
 			    else {	/* Not dead, so just scream */
 			         if (!see_monster)
@@ -1071,5 +1072,5 @@ at_hero: 	    if (!save(VS_BREATH, &player,
     }
     for (x = y - 1; x >= 0; x--)
 	mvwaddch(cw, spotpos[x].place.y, spotpos[x].place.x, spotpos[x].oldch);
-    return;
+    return(mdead);
 }

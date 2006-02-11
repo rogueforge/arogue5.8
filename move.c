@@ -94,7 +94,6 @@ register coord *tc;
 		/* See if the fall killed the monster */
 		if ((th->t_stats.s_hpt -= roll(1, 10)) <= 0) {
 		    killed(mitem, FALSE, FALSE);
-		    monst_dead = mitem;
 		}
 		else {	/* Just move monster to next level */
 		    check_residue(th);
@@ -103,7 +102,7 @@ register coord *tc;
 		    if (isalpha(mvwinch(cw, th->t_pos.y, th->t_pos.x)))
 			mvwaddch(cw, th->t_pos.y, th->t_pos.x, th->t_oldch);
 		    mvwaddch(mw, th->t_pos.y, th->t_pos.x, ' ');
-		    monst_dead = mitem;
+		    turn_on(*th, ISELSEWHERE);
 		    detach(mlist, mitem);
 		    attach(tlist, mitem);	/* remember him next level */
 		}
@@ -153,7 +152,6 @@ register coord *tc;
 		    if ((th->t_stats.s_hpt -= roll(1, 6)) <= 0) {
 			if (can_see) msg("The arrow killed the %s.", mname);
 			killed(mitem, FALSE, FALSE);
-			monst_dead = mitem;
 		    }
 		}
 	    }
@@ -266,14 +264,12 @@ register coord *tc;
 		    if ((th->t_stats.s_hpt -= roll(1,4)) <= 0) {
 			if (can_see) msg("The dart killed the %s.", mname);
 			killed(mitem, FALSE, FALSE);
-		        monst_dead = mitem;
 		    }
 		    if (!save(VS_POISON, th, 0)) {
 			th->t_stats.s_hpt /= 2;
 			if (th->t_stats.s_hpt <= 0) {
 			    if (can_see) msg("The dart killed the %s.", mname);
 			    killed(mitem, FALSE, FALSE);
-			    monst_dead = mitem;
 			}
 		    }
 		}
@@ -325,7 +321,6 @@ register coord *tc;
 			else msg("The %s disappeared!", mname);
 		    }
 		    killed(mitem, FALSE, FALSE);
-		    monst_dead = mitem;
 		}
 	    }
 	}
@@ -340,7 +335,6 @@ register coord *tc;
 	}
 	else {
 	    if (can_see) msg("The %s fell into a trap!", mname);
-	    monst_dead = mitem;
 	    killed(mitem, FALSE, FALSE);
 	}
     }

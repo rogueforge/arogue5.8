@@ -489,6 +489,10 @@
 #define CARRYWEAPON	0x50000008	/* A generic weapon */
 #define CANAGE		0x50000010	/* can age you */
 
+#define	ISREADY		0x60000001
+#define ISDEAD		0x60000002
+#define ISELSEWHERE	0x60000004
+
 /* Masks for choosing the right flag */
 #define FLAGMASK     0xf0000000
 #define FLAGINDEX    0x0000000f

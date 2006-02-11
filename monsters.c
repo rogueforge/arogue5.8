@@ -634,7 +634,6 @@ register struct thing *tp;
 			monsters[NUMMONST].m_name);
 	/* Get rid of the monster */
 	killed(item, FALSE, FALSE);
-	monst_dead = item;
 	return;
     }
 
@@ -683,7 +682,6 @@ register struct thing *tp;
     draw(hw);
     /* Get rid of the monster */
     killed(item, FALSE, FALSE);
-    monst_dead = item;
 
     which_item = (int) (wgetch(hw) - 'a');
     while (which_item < 0 || which_item >= nitems) {
