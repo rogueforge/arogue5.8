@@ -424,6 +424,7 @@ command()
 
 
     }
+    t_free_list(monst_dead);
 }
 
 /*
