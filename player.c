@@ -579,7 +579,6 @@ steal()
 		if (!isinvisible)
 		    msg("The %s looks insulted and leaves", mname);
 		killed(item, FALSE, FALSE);
-		monst_dead = item;
 	    }
 	    else
 	        runto(tp, &hero);

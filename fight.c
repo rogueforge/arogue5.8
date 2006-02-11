@@ -662,7 +662,6 @@ bool thrown;
 		    if (on(*mp, ISUNIQUE))
 			monsters[mp->t_index].m_normal = TRUE;
 		    item = find_mons(mp->t_pos.y, mp->t_pos.x);
-		    monst_dead = item;
 		    killed(item, FALSE, FALSE);
 		    if (obj->o_count > 1 && obj->o_group == 0) {
 			register int oc;
@@ -1436,7 +1435,8 @@ bool pr, points;
 	    o_discard(pitem);
 	pitem = nexti;
     }
-    t_discard(item);
+    turn_on(*tp, ISDEAD);
+    attach(monst_dead, item);
 }
 
 
