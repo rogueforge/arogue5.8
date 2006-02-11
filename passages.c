@@ -87,8 +87,8 @@ do_passages()
 	else
 	{
 	    r2->ingraph = TRUE;
-	    i = r1 - rdes;
-	    j = r2 - rdes;
+	    i = (int)(r1 - rdes);
+	    j = (int)(r2 - rdes);
 	    conn(i, j);
 	    r1->isconn[j] = TRUE;
 	    r2->isconn[i] = TRUE;
@@ -116,8 +116,8 @@ do_passages()
 	 */
 	if (j != 0)
 	{
-	    i = r1 - rdes;
-	    j = r2 - rdes;
+	    i = (int)(r1 - rdes);
+	    j = (int)(r2 - rdes);
 	    conn(i, j);
 	    r1->isconn[j] = TRUE;
 	    r2->isconn[i] = TRUE;
