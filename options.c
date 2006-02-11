@@ -254,7 +254,7 @@ WINDOW *win;
     waddch(win, '\n');
     draw(win);
     if (win == cw)
-	mpos += sp - buf;
+	mpos += (int)(sp - buf);
     if (c == '-')
 	return MINUS;
     else if (c == '\033' || c == '\007')
@@ -295,7 +295,7 @@ option()
 	    if (retval == QUIT)
 		break;
 	    else if (op > optlist) {	/* MINUS */
-		wmove(hw, (op - optlist) - 1, 0);
+		wmove(hw, (int)(op - optlist) - 1, 0);
 		op -= 2;
 	    }
 	    else	/* trying to back up beyond the top */
@@ -338,7 +338,7 @@ register char *str;
 	 */
 	for (sp = str; isalpha(*sp); sp++)
 	    continue;
-	len = sp - str;
+	len = (int)(sp - str);
 	/*
 	 * Look it up and deal with it
 	 */
