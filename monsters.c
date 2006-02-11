@@ -226,7 +226,7 @@ bool max_monster;
 
     tp->t_stats.s_lvl = mp->m_stats.s_lvl;
     tp->t_stats.s_arm = mp->m_stats.s_arm;
-    strcpy(tp->t_stats.s_dmg,mp->m_stats.s_dmg);
+    strncpy(tp->t_stats.s_dmg,mp->m_stats.s_dmg,sizeof(tp->t_stats.s_dmg));
     tp->t_stats.s_str = mp->m_stats.s_str;
     if (vlevel > HARDER) { /* the deeper, the meaner we get */
 	 tp->t_stats.s_lvl += (vlevel - HARDER);
