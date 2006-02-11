@@ -328,7 +328,7 @@ int range;
 			    ret.y < 1 || ret.y > LINES - 3)
 				continue; /* off the screen? */
 
-			ch = winat(ret.y, ret.x);
+			ch = CCHAR( winat(ret.y, ret.x) );
 
 			/*
 			 * Check to make certain the spot is valid
@@ -532,7 +532,7 @@ bool runend;	/* At end of a run -- for mazes */
 	    if (y < 1 || y > LINES - 3) continue;
 
 	    /* See what's there -- ignore monsters, just see what they're on */
-	    savech = mvwinch(mw, y, x);
+	    savech = CCHAR( mvwinch(mw, y, x) );
 	    waddch(mw, ' ');
 	    ch = show(y, x);
 	    mvwaddch(mw, y, x, savech);	/* Restore monster */
@@ -603,7 +603,7 @@ bool runend;	/* At end of a run -- for mazes */
 		else
 		    it = find_mons(y, x);
 		tp = THINGPTR(it);
-		tp->t_oldch = mvinch(y, x);
+		tp->t_oldch = CCHAR( mvinch(y, x) );
 		if (isatrap(tp->t_oldch)) {
 		    register struct trap *trp = trap_at(y, x);
 
