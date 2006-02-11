@@ -447,7 +447,7 @@ passwd()
     if (sp == buf)
 	return FALSE;
     *sp = '\0';
-    return (strcmp(PASSWD, xcrypt(buf, "Si")) == 0);
+    return (strcmp(PASSWD, md_crypt(buf, "Si")) == 0);
 }
 
 
