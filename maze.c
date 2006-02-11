@@ -24,21 +24,14 @@ struct cell {
 struct bordercells {
 	char num_pos;		/* number of frontier cells next to you */
 	struct cell conn[4];	/* the y,x position of above cell */
-} tborder;
-
-#undef border
-#define border tborder
+} border_cells;
 
 static char	*frontier, 
 		*bits;
-static int	tlines, 
-		tcols;
+static int	maze_lines, 
+		maze_cols;
 char		*moffset(), 
 		*foffset();
-#undef lines
-#undef cols
-#define lines tlines
-#define cols tcols
 
 
 /*
@@ -145,12 +138,12 @@ draw_maze()
 	reg int i, j, more;
 	reg char *ptr;
 
-	lines = (LINES - 3) / 2;
-	cols = (COLS - 1) / 2;
+	maze_lines = (LINES - 3) / 2;
+	maze_cols = (COLS - 1) / 2;
 	bits = ALLOC((LINES - 3) * (COLS - 1));
-	frontier = ALLOC(lines * cols);
+	frontier = ALLOC(maze_lines * maze_cols);
 	ptr = frontier;
-	while (ptr < (frontier + (lines * cols)))
+	while (ptr < (frontier + (maze_lines * maze_cols)))
 		*ptr++ = TRUE;
 	for (i = 0; i < LINES - 3; i++) {
 		for (j = 0; j < COLS - 1; j++) {
@@ -160,8 +153,8 @@ draw_maze()
 				*moffset(i, j) = TRUE;		/* wall */
 		}
 	}
-	for (i = 0; i < lines; i++) {
-		for (j = 0; j < cols; j++) {
+	for (i = 0; i < maze_lines; i++) {
+		for (j = 0; j < maze_cols; j++) {
 			do
 				more = findcells(i,j);
 			while(more != 0);
@@ -182,43 +175,43 @@ reg int x, y;
 	reg int rtpos, i;
 
 	*foffset(y, x) = FALSE;
-	border.num_pos = 0;
-	if (y < lines - 1) {				/* look below */
+	border_cells.num_pos = 0;
+	if (y < maze_lines - 1) {				/* look below */
 		if (*foffset(y + 1, x)) {
-			border.conn[border.num_pos].y_pos = y + 1;
-			border.conn[border.num_pos].x_pos = x;
-			border.num_pos += 1;
+			border_cells.conn[border_cells.num_pos].y_pos = y + 1;
+			border_cells.conn[border_cells.num_pos].x_pos = x;
+			border_cells.num_pos += 1;
 		}
 	}
 	if (y > 0) {					/* look above */
 		if (*foffset(y - 1, x)) {
-			border.conn[border.num_pos].y_pos = y - 1;
-			border.conn[border.num_pos].x_pos = x;
-			border.num_pos += 1;
+			border_cells.conn[border_cells.num_pos].y_pos = y - 1;
+			border_cells.conn[border_cells.num_pos].x_pos = x;
+			border_cells.num_pos += 1;
 
 		}
 	}
-	if (x < cols - 1) {				/* look right */
+	if (x < maze_cols - 1) {				/* look right */
 		if (*foffset(y, x + 1)) {
-			border.conn[border.num_pos].y_pos = y;
-			border.conn[border.num_pos].x_pos = x + 1;
-			border.num_pos += 1;
+			border_cells.conn[border_cells.num_pos].y_pos = y;
+			border_cells.conn[border_cells.num_pos].x_pos = x + 1;
+			border_cells.num_pos += 1;
 		}
 	}
 	if (x > 0) {					/* look left */
 		if (*foffset(y, x - 1)) {
-			border.conn[border.num_pos].y_pos = y;
-			border.conn[border.num_pos].x_pos = x - 1;
-			border.num_pos += 1;
+			border_cells.conn[border_cells.num_pos].y_pos = y;
+			border_cells.conn[border_cells.num_pos].x_pos = x - 1;
+			border_cells.num_pos += 1;
 
 		}
 	}
-	if (border.num_pos == 0)		/* no neighbors available */
+	if (border_cells.num_pos == 0)		/* no neighbors available */
 		return 0;
 	else {
-		i = rnd(border.num_pos);
-		rtpos = border.num_pos - 1;
-		rmwall(border.conn[i].y_pos, border.conn[i].x_pos, y, x);
+		i = rnd(border_cells.num_pos);
+		rtpos = border_cells.num_pos - 1;
+		rmwall(border_cells.conn[i].y_pos, border_cells.conn[i].x_pos, y, x);
 		return rtpos;
 	}
 }
@@ -232,7 +225,7 @@ foffset(y, x)
 int y, x;
 {
 
-	return (frontier + (y * cols) + x);
+	return (frontier + (y * maze_cols) + x);
 }
 
 
