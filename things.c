@@ -811,7 +811,7 @@ int nitems;
 	}
 	magic = start;
     }
-    return magic - start;
+    return (int)(magic - start);
 }
 
 
