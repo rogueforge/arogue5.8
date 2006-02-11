@@ -506,9 +506,9 @@ register bool is_thief, door_chime;
 		continue;
 
 	    /* Mch and ch will be the same unless there is a monster here */
-	    mch = winat(y, x);
-	    ch = mvwinch(stdscr, y, x);
-	    sch = mvwinch(cw, y, x);	/* What's on the screen */
+	    mch = CCHAR( winat(y, x) );
+	    ch = CCHAR( mvwinch(stdscr, y, x) );
+	    sch = CCHAR( mvwinch(cw, y, x) );	/* What's on the screen */
 
 	    if (door_chime == FALSE && isatrap(ch)) {
 		    register struct trap *tp;
