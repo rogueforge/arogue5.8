@@ -105,8 +105,8 @@ register struct thing *flgptr;
     char ch;
 
     /* What is here?  Don't check monster window if MONSTOK is set */
-    if (can_on_monst == MONSTOK) ch = mvinch(y, x);
-    else ch = winat(y, x);
+    if (can_on_monst == MONSTOK) ch = CCHAR( mvinch(y, x) );
+    else ch = CCHAR( winat(y, x) );
 
     switch (ch)
     {
