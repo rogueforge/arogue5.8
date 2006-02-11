@@ -124,12 +124,9 @@ register FILE *savef;
     fstat(fileno(savef), &sbuf);
 
     encwrite(version,strlen(version)+1,savef);
-    encwrite(&sbuf.st_ino,sizeof(sbuf.st_ino),savef);
-    encwrite(&sbuf.st_dev,sizeof(sbuf.st_dev),savef);
-    encwrite(&sbuf.st_ctime,sizeof(sbuf.st_ctime),savef);
-    encwrite(&sbuf.st_mtime,sizeof(sbuf.st_mtime),savef);
-    encwrite(&slines,sizeof(slines),savef);
-    encwrite(&scols,sizeof(scols),savef);
+    sprintf(prbuf,"%d x %d\n", LINES, COLS);
+    encwrite(prbuf,80,savef);
+
     msg("");
     ret = rs_save_file(savef);
 
@@ -169,48 +166,25 @@ char **envp;
 	return FALSE;
     }
 
-    fstat(inf, &sbuf2);
-    fflush(stdout);
-
-    encread(&sbuf.st_ino,sizeof(sbuf.st_ino), inf);
-    encread(&sbuf.st_dev,sizeof(sbuf.st_dev), inf);
-    encread(&sbuf.st_ctime,sizeof(sbuf.st_ctime), inf);
-    encread(&sbuf.st_mtime,sizeof(sbuf.st_mtime), inf);
-
     /*
      * Get the lines and columns from the previous game
      */
-    encread(&oldline,sizeof(oldline),inf);
-    encread(&oldcol,sizeof(oldcol),inf);
+
+    encread(buf, 80, inf);
+    sscanf(buf, "%d x %d\n", &oldline, &oldcol);
+    fstat(inf, &sbuf2);
+    fflush(stdout);
 
     /*
      * Set the new terminal and make sure we aren't going to a smaller screen.
      */
-    md_init();
+
     initscr();
    
     if (COLS < oldcol || LINES < oldline) {
         endwin();
 	printf("Cannot restart the game on a smaller screen.\n");
 	return FALSE;
-    }
-
-    /*
-     * we do not close the file so that we will have a hold of the
-     * inode for as long as possible
-     */
-
-    if (!wizard) {
-	if (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev) {
-            endwin();
-	    printf("Sorry, saved game is not in the same file.\n");
-	    return FALSE;
-	}
-	else if (sbuf2.st_ctime - sbuf.st_ctime > 30) {
-            endwin();
-	    printf("Sorry, file has been touched.\n");
-	    return FALSE;
-	}
     }
 
     cw = newwin(LINES, COLS, 0, 0);
@@ -231,7 +205,6 @@ char **envp;
 	    return FALSE;
 	}
     }
-
 
     if (rs_restore_file(inf) == FALSE)
     {
