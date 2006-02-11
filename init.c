@@ -20,17 +20,17 @@
 
 char *rainbow[NCOLORS] = {
 
-"Amber",		"Aquamarine",		"Beige",
-"Black",		"Blue",			"Brown",
-"Clear",		"Crimson",		"Ecru",
-"Gold",			"Green",		"Grey",
-"Indigo",		"Khaki",		"Lavender",
-"Magenta",		"Orange",		"Pink",
-"Plaid",		"Purple",		"Red",
-"Silver",		"Saffron",		"Scarlet",
-"Tan",			"Tangerine", 		"Topaz",
-"Turquoise",		"Vermilion",		"Violet",
-"White",		"Yellow",
+"amber",		"aquamarine",		"beige",
+"black",		"blue",			"brown",
+"clear",		"crimson",		"ecru",
+"gold",			"green",		"grey",
+"indigo",		"khaki",		"lavender",
+"magenta",		"orange",		"pink",
+"plaid",		"purple",		"red",
+"silver",		"saffron",		"scarlet",
+"tan",			"tangerine", 		"topaz",
+"turquoise",		"vermilion",		"violet",
+"white",		"yellow",
 };
 
 char *sylls[NSYLLS] = {
@@ -54,38 +54,38 @@ char *sylls[NSYLLS] = {
 };
 
 char *stones[NSTONES] = {
-	"Agate",		"Alexandrite",		"Amethyst",
-	"Azurite",		"Bloodstone",		"Cairngorm",
-	"Carnelian",		"Chalcedony",		"Chrysoberyl",
-	"Chrysolite",		"Chrysoprase",		"Citrine",
-	"Coral",		"Diamond",		"Emerald",
-	"Garnet",		"Heliotrope",		"Hematite",
-	"Hyacinth",		"Jacinth",		"Jade",
-	"Jargoon",		"Jasper",		"Kryptonite",
-	"Lapus lazuli",		"Malachite",		"Mocca stone",
-	"Moonstone",		"Obsidian",		"Olivine",
-	"Onyx",			"Opal",			"Pearl",
-	"Peridot",		"Quartz",		"Rhodochrosite",
-	"Rhodolite",		"Ruby",			"Sapphire",
-	"Sardonyx",		"Serpintine",		"Spinel",
-	"Tiger eye",		"Topaz",		"Tourmaline",
-	"Turquoise",		"Zircon",
+	"agate",		"alexandrite",		"amethyst",
+	"azurite",		"bloodstone",		"cairngorm",
+	"carnelian",		"chalcedony",		"chrysoberyl",
+	"chrysolite",		"chrysoprase",		"citrine",
+	"coral",		"diamond",		"emerald",
+	"garnet",		"heliotrope",		"hematite",
+	"hyacinth",		"jacinth",		"jade",
+	"jargoon",		"jasper",		"kryptonite",
+	"lapus lazuli",		"malachite",		"mocca stone",
+	"moonstone",		"obsidian",		"olivine",
+	"onyx",			"opal",			"pearl",
+	"peridot",		"quartz",		"rhodochrosite",
+	"rhodolite",		"ruby",			"sapphire",
+	"sardonyx",		"serpintine",		"spinel",
+	"tiger eye",		"topaz",		"tourmaline",
+	"turquoise",		"zircon",
 };
 
 char *wood[NWOOD] = {
-	"Avocado wood",	"Balsa",	"Banyan",	"Birch",
-	"Cedar",	"Cherry",	"Cinnibar",	"Dogwood",
-	"Driftwood",	"Ebony",	"Eucalyptus",	"Hemlock",
-	"Ironwood",	"Mahogany",	"Manzanita",	"Maple",
-	"Oak",		"Pine",		"Redwood",	"Rosewood",
-	"Teak",		"Walnut",	"Zebra wood", 	"Persimmon wood",
+	"avocado wood",	"balsa",	"banyan",	"birch",
+	"cedar",	"cherry",	"cinnibar",	"dogwood",
+	"driftwood",	"ebony",	"eucalyptus",	"hemlock",
+	"ironwood",	"mahogany",	"manzanita",	"maple",
+	"oak",		"pine",		"redwood",	"rosewood",
+	"teak",		"walnut",	"zebra wood", 	"persimmon wood",
 };
 
 char *metal[NMETAL] = {
-	"Aluminium",	"Bone",		"Brass",	"Bronze",
-	"Copper",	"Chromium",	"Iron",		"Lead",
-	"Magnesium",	"Pewter",	"Platinum",	"Silver",
-	"Steel",	"Tin",		"Titanium",	"Zinc",
+	"aluminium",	"bone",		"brass",	"bronze",
+	"copper",	"chromium",	"iron",		"lead",
+	"magnesium",	"pewter",	"platinum",	"silver",
+	"steel",	"tin",		"titanium",	"zinc",
 };
 
 
