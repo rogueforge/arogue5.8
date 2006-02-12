@@ -13,10 +13,11 @@
  */
 
 #include <ctype.h>
+#include <limits.h>
 #include "curses.h"
 #include "rogue.h"
-#define	MAXINT	32767
-#define	MININT	-32768
+#define	MAXINT	INT_MAX
+#define	MININT	INT_MIN
 
 coord ch_ret;				/* Where chasing takes you */
 
@@ -153,12 +154,13 @@ register coord *er, *ee;
  *	FALSE if we reach the goal.
  */
 
-chase(tp, ee, flee)
+chase(tp, ee, flee, mdead)
 register struct thing *tp;
 register coord *ee;
 bool flee; /* True if destination (ee) is player and monster is running away
 	    * or the player is in a wall and the monster can't get to it
 	    */
+bool *mdead;
 {
     int damage, dist, thisdist, monst_dist = MAXINT; 
     struct linked_list *weapon;
@@ -166,6 +168,9 @@ bool flee; /* True if destination (ee) is player and monster is running away
     coord *shoot_dir;
     char ch, mch;
     bool next_player = FALSE;
+
+    if (mdead != NULL)
+	*mdead = 0;
 
     /* 
      * set the distance from the chas(er) to the chas(ee) here and then
@@ -302,12 +307,12 @@ bool flee; /* True if destination (ee) is player and monster is running away
 		}
 
 		/* Now breathe -- sets "monst_dead" if it kills someone */
-		shoot_bolt(	tp, *er, *shoot_dir, FALSE, 
+		*mdead = shoot_bolt(	tp, *er, *shoot_dir, FALSE, 
 				tp->t_index, breath, damage);
 
 		ch_ret = *er;
 		running = FALSE;
-		if (monst_dead != NULL) return(TRUE);
+		if (*mdead) return(TRUE);
     }
 
     /* We may shoot missiles if we can */
@@ -537,6 +542,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
     int mindist = MAXINT, maxdist = MININT;
     bool stoprun = FALSE,		/* TRUE means we are there */
 	 rundoor;			/* TRUE means run to a door */
+    bool mdead = 0;
     char rch, sch;
     coord *last_door=0,			/* Door we just came from */
 	   this;			/* Temporary destination for chaser */
@@ -649,7 +655,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
      * so we run to it.  If we hit it we either want to fight it
      * or stop running
      */
-    if (!chase(th, &this, flee)) {
+    if (!chase(th, &this, flee, &mdead)) {
 	if (ce(ch_ret, hero)) {
 	    /* merchants try to sell something --> others attack */
 	    if (on(*th, CANSELL)) sell(th);
@@ -660,7 +666,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
 	    stoprun = TRUE;
     }
 
-    if (monst_dead != NULL) return;	/* Did monster kill someone? */
+    if (mdead) return;	/* Did monster kill someone? */
 
     if (on(*th, NOMOVE)) return;
 
@@ -857,8 +863,8 @@ register struct thing *tp;
 
 runners()
 {
-    register struct linked_list *item, *nitem;
-    register struct thing *tp;
+    register struct linked_list *item;
+    register struct thing *tp = NULL;
 
     /*
      * loop thru the list of running (wandering) monsters and see what
@@ -871,9 +877,24 @@ runners()
      *	     end in case he killed the next one.
      */
 
-    for (item = mlist; item != NULL; item = nitem) {
-	nitem = next(item); /* Get next item now since monster may disappear */
+    for (item = mlist; item != NULL; item = next(item)) {
 	tp = THINGPTR(item);
+	turn_on(*tp, ISREADY);
+    }
+
+    for (;;) {
+	for (item = mlist; item != NULL; item = next(item)) {
+	    tp = THINGPTR(item);
+
+	    if (on(*tp, ISREADY))
+		break;
+	}
+
+	if (item == NULL)
+	    break;
+
+	turn_off(*tp, ISREADY);
+
 	if (on(*tp, ISHELD) && rnd(tp->t_stats.s_lvl) > 11) {
 	    turn_off(*tp, ISHELD);
 	    turn_on(*tp, ISRUN);
@@ -888,8 +909,6 @@ runners()
 	if (off(*tp, ISHELD) && on(*tp, ISRUN)) {
 	    register bool flee;
 
-	    monst_dead = NULL; /* Indicate that this monster is alive */
-
 	    /* Should monster run away? */
 	    flee = on(*tp, ISFLEE) ||
 		((tp->t_dest == &hero) && on(player, ISINWALL) &&
@@ -899,16 +918,14 @@ runners()
 		doctor(tp);
 		do_chase(tp, flee);
 	    }
-	    if (monst_dead != item && on(*tp, ISHASTE)) {
+	    if (off(*tp, ISDEAD) && off(*tp, ISELSEWHERE) && on(*tp, ISHASTE)) {
 		doctor(tp);
 		do_chase(tp, flee);
 	    }
-	    if (monst_dead != item) {
+	    if (off(*tp, ISDEAD) && off(*tp, ISELSEWHERE)) {
 		tp->t_turn ^= TRUE;
 		tp->t_wasshot = FALSE;	/* Not shot anymore */
 	    }
-	    if (monst_dead != item)	/* get next monster if this one valid */
-		nitem = next(item);
 	}
     }
 }
