@@ -247,6 +247,7 @@ command()
 			wclear(cw);
 			draw(cw);
 			endwin();
+			printf("\n");
 			exit(0);
 		    }
 		when '.' : ;			/* Rest command */

@@ -109,6 +109,7 @@ do_rooms()
 	    cur->o_pos = tp;
 	    if (roomin(&tp) != rp) {
 		endwin();
+		printf("\n");
 		abort();
 	    }
 	}

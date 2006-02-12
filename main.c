@@ -232,7 +232,7 @@ char *s;
     printw("%s", s);
     draw(stdscr);
     endwin();
-    printf("\n");	/* So the curser doesn't stop at the end of the line */
+    printf("\n");	/* So the cursor doesn't stop at the end of the line */
     exit(0);
 }
 

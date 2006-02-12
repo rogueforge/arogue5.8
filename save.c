@@ -183,7 +183,7 @@ char **envp;
    
     if (COLS < oldcol || LINES < oldline) {
         endwin();
-	printf("Cannot restart the game on a smaller screen.\n");
+	printf("\nCannot restart the game on a smaller screen.\n");
 	return FALSE;
     }
 
