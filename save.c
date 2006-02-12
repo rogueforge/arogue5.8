@@ -76,7 +76,7 @@ gotfile:
      * write out encrpyted file (after a stat)
      * The fwrite is to force allocation of the buffer before the write
      */
-    if (save_file(savef) == FALSE) {
+    if (save_file(savef) != 0) {
 	msg("Cannot create save file.");
 	unlink(file_name);
 	return(FALSE);
@@ -201,15 +201,15 @@ char **envp;
     if (!wizard) {
 	if (sbuf2.st_nlink != 1) {
             endwin();
-	    printf("Cannot restore from a linked file\n");
+	    printf("\nCannot restore from a linked file\n");
 	    return FALSE;
 	}
     }
 
-    if (rs_restore_file(inf) == FALSE)
+    if (rs_restore_file(inf) != 0)
     {
         endwin();
-        printf("Cannot restore file\n");
+        printf("\nCannot restore file\n");
         return(FALSE);
     }
 
@@ -219,7 +219,7 @@ char **envp;
             close(inf); /* only close if system insists */
             if (unlink(file) < 0) {
                 endwin();
-	        printf("Cannot unlink file\n");
+	        printf("\nCannot unlink file\n");
 	        return FALSE;
             }
 	}
