@@ -95,7 +95,7 @@ register struct thing *tp;
 	mvwaddch(cw, tp->t_pos.y, tp->t_pos.x, tp->t_oldch);
 
 	/* Move it to the new space */
-	tp->t_oldch = mvwinch(cw, y, x);
+	tp->t_oldch = CCHAR( mvwinch(cw, y, x) );
 
 	/* Display the creature if our hero can see it */
 	if (cansee(y, x) &&
@@ -112,7 +112,7 @@ register struct thing *tp;
 	tp->t_pos.x = x;
 
 	/* If the monster is on a trap, trap it */
-	rch = mvinch(y, x);
+	rch = CCHAR( mvinch(y, x) );
 	if (isatrap(rch)) {
 	    if (cansee(y, x)) tp->t_oldch = rch;
 	    be_trapped(tp, &(tp->t_pos));
@@ -425,7 +425,7 @@ bool *mdead;
 		 * Don't look in our spot or where we were.
 		 */
 		if (!ce(tryp, *er) && !ce(tryp, tp->t_oldpos) &&
-		    isalpha(mch = mvwinch(mw, y, x))) {
+		    isalpha(mch = CCHAR( mvwinch(mw, y, x) ) )) {
 		    int test_dist;
 
 		    test_dist = DISTANCE(y, x, ee->y, ee->x);
@@ -441,7 +441,7 @@ bool *mdead;
 		/* Can we move onto the spot? */	
 		if (!diag_ok(er, &tryp, tp)) continue;
 
-		ch = mvwinch(cw, y, x);	/* Screen character */
+		ch = CCHAR( mvwinch(cw, y, x) );	/* Screen character */
 
 		/* Stepping on player is NOT okay if we are fleeing */
 		if (step_ok(y, x, NOMONST, tp) &&
@@ -560,7 +560,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
     /*
      * We don't count monsters on doors as inside rooms for this routine
      */
-    if ((sch = mvwinch(stdscr, th->t_pos.y, th->t_pos.x)) == DOOR ||
+    if ((sch = CCHAR( mvwinch(stdscr, th->t_pos.y, th->t_pos.x) )) == DOOR ||
 	sch == PASSAGE) {
 	rer = NULL;
     }
@@ -585,7 +585,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
 	char dch='\0';				/* Door character */
 
 	if (th->t_doorgoal)
-	    dch = mvwinch(stdscr, th->t_doorgoal->y, th->t_doorgoal->x);
+	    dch = CCHAR( mvwinch(stdscr, th->t_doorgoal->y, th->t_doorgoal->x) );
 	    
 	/* Do we have a valid goal? */
 	if ((dch == PASSAGE || dch == DOOR) &&  /* A real door */
@@ -604,7 +604,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
 	    exitx = exit->x;
 
 	    /* Make sure it is a real door */
-	    dch = mvwinch(stdscr, exity, exitx);
+	    dch = CCHAR( mvwinch(stdscr, exity, exitx) );
 	    if (dch == PASSAGE || dch == DOOR) {
 		/* Don't count a door if we are fleeing from the player and
 		 * he is standing on it
@@ -704,8 +704,8 @@ register bool flee; /* True if running away or player is inaccessible in wall */
     }
 
     mvwaddch(cw, th->t_pos.y, th->t_pos.x, th->t_oldch);
-    sch = mvwinch(cw, ch_ret.y, ch_ret.x); /* What player sees */
-    rch = mvwinch(stdscr, ch_ret.y, ch_ret.x); /* What's really there */
+    sch = CCHAR( mvwinch(cw, ch_ret.y, ch_ret.x) ); /* What player sees */
+    rch = CCHAR( mvwinch(stdscr, ch_ret.y, ch_ret.x) ); /* What's really there */
 
     /* Get new room of monster */
     new_room=roomin(&ch_ret);
@@ -810,7 +810,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
     th->t_pos = ch_ret;		/* Mark the monster's new position */
 
     /* If the monster is on a trap, trap it */
-    sch = mvinch(ch_ret.y, ch_ret.x);
+    sch = CCHAR( mvinch(ch_ret.y, ch_ret.x) );
     if (isatrap(sch)) {
 	if (cansee(ch_ret.y, ch_ret.x)) th->t_oldch = sch;
 	be_trapped(th, &ch_ret);
@@ -983,7 +983,7 @@ register coord *shooting;
     ery += dy;
     erx += dx;
     while ((ery != eey) || (erx != eex)) {
-	switch (ch = winat(ery, erx)) {
+	switch (ch = CCHAR( winat(ery, erx) )) {
 	    case '|':
 	    case '-':
 	    case WALL:
