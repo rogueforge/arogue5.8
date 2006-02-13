@@ -36,6 +36,7 @@ CFILES= \
       weapons.c wear.c wizard.c xcrypt.c
 
 MISC=	Makefile LICENSE.TXT
+DOCS= arogue58.doc arogue58.html
 
 CC    = gcc
 CFLAGS= -g
@@ -78,19 +79,19 @@ dist:
 
 dist.src:
 	make clean
-	tar cf $(DISTNAME)-src.tar $(CFILES) $(HDRS) $(MISC)
+	tar cf $(DISTNAME)-src.tar $(CFILES) $(HDRS) $(MISC) $(DOCS)
 	gzip -f $(DISTNAME)-src.tar
 
 dist.irix:
 	make clean
 	make CC=cc CFLAGS="-woff 1116 -O3" $(PROGRAM)
-	tar cf $(DISTNAME)-irix.tar $(PROGRAM) LICENSE.TXT
+	tar cf $(DISTNAME)-irix.tar $(PROGRAM) LICENSE.TXT $(DOCS)
 	gzip -f $(DISTNAME)-irix.tar
 
 dist.aix:
 	make clean
 	make CC=xlc CFLAGS="-qmaxmem=16768 -O3 -qstrict" $(PROGRAM)
-	tar cf $(DISTNAME)-aix.tar $(PROGRAM) LICENSE.TXT
+	tar cf $(DISTNAME)-aix.tar $(PROGRAM) LICENSE.TXT $(DOCS)
 	gzip -f $(DISTNAME)-aix.tar
 
 debug.linux:
@@ -100,7 +101,7 @@ debug.linux:
 dist.linux:
 	make clean
 	make $(PROGRAM)
-	tar cf $(DISTNAME)-linux.tar $(PROGRAM) LICENSE.TXT
+	tar cf $(DISTNAME)-linux.tar $(PROGRAM) LICENSE.TXT $(DOCS)
 	gzip -f $(DISTNAME)-linux.tar
 	
 debug.interix: 
@@ -110,7 +111,7 @@ debug.interix:
 dist.interix: 
 	make clean
 	make $(PROGRAM)
-	tar cf $(DISTNAME)-interix.tar $(PROGRAM) LICENSE.TXT
+	tar cf $(DISTNAME)-interix.tar $(PROGRAM) LICENSE.TXT $(DOCS)
 	gzip -f $(DISTNAME)-interix.tar
 	
 debug.cygwin:
@@ -120,8 +121,23 @@ debug.cygwin:
 dist.cygwin:
 	make clean
 	make CRLIB="-static -lcurses" $(PROGRAM)
-	tar cf $(DISTNAME)-cygwin.tar $(PROGRAM).exe LICENSE.TXT
+	tar cf $(DISTNAME)-cygwin.tar $(PROGRAM).exe LICENSE.TXT $(DOCS)
 	gzip -f $(DISTNAME)-cygwin.tar
+
+#
+# Use MINGW32-MAKE to build this target
+#
+dist.mingw32:
+	@$(MAKE) --no-print-directory RM="cmd /c del" clean
+	@$(MAKE) --no-print-directory CRLIB="-lpdcurses" $(PROGRAM)
+	cmd /c del $(DISTNAME)-mingw32.zip
+	zip $(DISTNAME)-mingw32.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
+	
+dist.msys:
+	@$(MAKE) --no-print-directory clean
+	@$(MAKE) --no-print-directory CRLIB="-lcurses" $(PROGRAM)
+	tar cf $(DISTNAME)-msys.tar $(PROGRAM).exe LICENSE.TXT $(DOCS)
+	gzip -f $(DISTNAME)-msys.tar
 	
 debug.djgpp: 
 	make clean
@@ -131,17 +147,21 @@ dist.djgpp:
 	make clean
 	make LDFLAGS="-L$(DJDIR)/LIB" CRLIB="-lpdcurses" $(PROGRAM)
 	rm -f $(DISTNAME)-djgpp.zip
-	zip $(DISTNAME)-djgpp.zip $(PROGRAM).exe LICENSE.TXT
+	zip $(DISTNAME)-djgpp.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
+
+#
+# Use NMAKE to build this target
+#
 
 debug.win32:
 	nmake O="obj" RM="-del" clean
-	nmake O="obj" CC="CL" CRLIB="pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-DWIZARD -nologo -I.. -Ox -wd4033 -wd4716" $(PROGRAM)
+	nmake O="obj" CC="CL" CRLIB="..\pdcurses\pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-DWIZARD -nologo -I..\pdcurses -Ox -wd4033 -wd4716" $(PROGRAM)
 
 dist.win32:
 	nmake O="obj" RM="-del" clean
-	nmake O="obj" CC="CL" CRLIB="pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-nologo -I.. -Ox -wd4033 -wd4716" $(PROGRAM)
+	nmake O="obj" CC="CL" CRLIB="..\pdcurses\pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-nologo -I..\pdcurses -Ox -wd4033 -wd4716" $(PROGRAM)
 	-del $(DISTNAME)-win32.zip
-	zip $(DISTNAME)-win32.zip $(PROGRAM).exe LICENSE.TXT
+	zip $(DISTNAME)-win32.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
 
 vers.$(O): vers.c rogue.h
 chase.$(O): chase.c rogue.h

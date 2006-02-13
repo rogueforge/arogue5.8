@@ -965,11 +965,19 @@ bool	blue_light(), can_blink(), creat_mons(), add_pack(),
 long	check_level();
 void	byebye(int sig), genmonsters();
 int     land(), undance();
-char    *md_getroguedir(), *md_crypt();
 #ifdef CHECKTIME
 int checkout();
 #endif
-
+extern char *md_getusername();
+extern char *md_gethomedir();
+extern void md_flushinp();
+extern char *md_getshell();
+extern char *md_gethostname();
+extern void md_dobinaryio();
+extern char *md_getpass();
+extern char *md_crypt();
+extern char *md_getroguedir();
+extern void md_init();
 
 /*
  * Now all the global variables

@@ -62,19 +62,3 @@
 #ifndef AUTHOR
 #define AUTHOR 0	/* Default to root if not specified above */
 #endif
-
-#ifdef _WIN32
-#define fstat _fstat
-#define stat _stat
-#define open _open
-#define PATH_MAX _MAX_PATH
-#endif
-
-extern char *md_getusername();
-extern char *md_gethomedir();
-extern void md_flushinp();
-extern char *md_getshell();
-extern char *md_gethostname();
-extern void md_dobinaryio();
-extern char *md_getpass();
-extern void md_init();
