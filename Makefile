@@ -19,8 +19,9 @@ O=o
 
 HDRS  = rogue.h mach_dep.h network.h
 OBJS1 = chase.$(O) command.$(O) daemon.$(O) daemons.$(O) encumb.$(O) \
-        fight.$(O) init.$(O) io.$(O) list.$(O) main.$(O) maze.$(O) misc.$(O) \
-        monsters.$(O) move.$(O) new_level.$(O) options.$(O) outside.$(O) 
+        fight.$(O) init.$(O) io.$(O) list.$(O) main.$(O) maze.$(O) mdport.$(O)\
+        misc.$(O) monsters.$(O) move.$(O) new_level.$(O) options.$(O) \
+	outside.$(O) 
 OBJS2 = pack.$(O) passages.$(O) player.$(O) potions.$(O) rings.$(O) rip.$(O) \
         rogue.$(O) rooms.$(O) save.$(O) scrolls.$(O) state.$(O) sticks.$(O) \
         things.$(O) trader.$(O) util.$(O) vers.$(O) weapons.$(O) wear.$(O) \
@@ -28,8 +29,8 @@ OBJS2 = pack.$(O) passages.$(O) player.$(O) potions.$(O) rings.$(O) rip.$(O) \
 OBJS  = $(OBJS1) $(OBJS2)
 CFILES= \
       vers.c chase.c command.c daemon.c daemons.c encumb.c \
-      fight.c init.c io.c list.c main.c maze.c misc.c monsters.c move.c \
-      new_level.c options.c outside.c pack.c passages.c player.c \
+      fight.c init.c io.c list.c main.c maze.c mdport.c misc.c monsters.c \
+      move.c new_level.c options.c outside.c pack.c passages.c player.c \
       potions.c rings.c rip.c rogue.c \
       rooms.c save.c scrolls.c state.c sticks.c things.c trader.c util.c \
       weapons.c wear.c wizard.c xcrypt.c
