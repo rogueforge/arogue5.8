@@ -490,7 +490,7 @@ short monst;
 	printf("\nTop %d Adventurers:\nRank     Score\tName\n",
 		NUMSCORE);
 
-	for (scp = top_ten; scp < &top_ten[NUMSCORE]; scp++) {
+	for (scp = top_ten; scp <= &top_ten[NUMSCORE-1]; scp++) {
 	    char *class;
 
 	    if (scp->sc_score != 0) {
