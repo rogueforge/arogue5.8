@@ -965,7 +965,7 @@ bool	blue_light(), can_blink(), creat_mons(), add_pack(),
 long	check_level();
 void	byebye(int sig), genmonsters();
 int     land(), undance();
-char    *md_getroguedir();
+char    *md_getroguedir(), *md_crypt();
 #ifdef CHECKTIME
 int checkout();
 #endif

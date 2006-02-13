@@ -121,7 +121,7 @@ char **envp;
      * Check to see if he is a wizard
      */
     if (argc >= 2 && argv[1][0] == '\0')
-	if (strcmp(PASSWD, xcrypt(md_getpass("Wizard's password: "), "Si")) == 0)
+	if (strcmp(PASSWD, md_crypt(md_getpass("Wizard's password: "), "Si")) == 0)
 	{
 	    printf("Hail Mighty Wizard\n");
 	    wizard = TRUE;
