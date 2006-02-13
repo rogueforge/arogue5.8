@@ -947,7 +947,7 @@ struct room		*roomin();
 struct trap		*trap_at();
 
 char	*getenv(), *tr_name(), *new(), 
-	*vowelstr(), *inv_name(), *strcpy(), *strcat(),
+	*vowelstr(), *inv_name(), 
 	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name(),
 	*weap_name(), *misc_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
