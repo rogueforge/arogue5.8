@@ -35,7 +35,7 @@ CFILES= \
       rooms.c save.c scrolls.c state.c sticks.c things.c trader.c util.c \
       weapons.c wear.c wizard.c xcrypt.c
 
-MISC=	Makefile LICENSE.TXT
+MISC=	Makefile LICENSE.TXT arogue58.sln arogue58.vcproj
 DOCS= arogue58.doc arogue58.html
 
 CC    = gcc
