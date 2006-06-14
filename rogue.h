@@ -1072,6 +1072,7 @@ extern char home[];			/* User's home directory */
 extern WINDOW *cw;			/* Window that the player sees */
 extern WINDOW *hw;			/* Used for the help command */
 extern WINDOW *mw;			/* Used to store mosnters */
+extern WINDOW *msgw;			/* Used to display messages */
 extern bool pool_teleport;		/* just teleported from a pool */
 extern bool inwhgt;			/* true if from wghtchk() */
 extern bool running;			/* True if player is running */
