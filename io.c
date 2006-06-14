@@ -65,7 +65,10 @@ addmsg(char *fmt, ...)
  */
 endmsg()
 {
-    strcpy(huh, msgbuf);
+    strncpy(huh, msgbuf, sizeof(huh));
+
+    huh[ sizeof(huh) - 1 ] = 0;
+
     if (mpos)
     {
 	wmove(cw, 0, mpos);
@@ -86,7 +89,9 @@ doadd(char *fmt, va_list ap)
     /*
      * Do the sprintf into newmsg and append to msgbuf
      */
-    vsprintf(&msgbuf[newpos], fmt, ap);
+
+    vsnprintf(&msgbuf[newpos], sizeof(msgbuf)-newpos-1, fmt, ap);
+
     newpos = strlen(msgbuf);
 }
 
