@@ -79,7 +79,7 @@ int spell_power = 0;
 int turns = 0;				/* Number of turns player has taken */
 int quest_item = 0;			/* Item player is looking for */
 char nfloors = -1;			/* Number of floors in this dungeon */
-char curpurch[15];			/* name of item ready to buy */
+char curpurch[LINELEN];			/* name of item ready to buy */
 char PLAYER = VPLAYER;			/* what the player looks like */
 char take;				/* Thing the rogue is taking */
 char prbuf[LINELEN*3];			/* Buffer for sprintfs */
