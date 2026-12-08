@@ -527,6 +527,9 @@ short monst;
 	    endwin();
 #endif
 	}
+#ifdef SIGTSTP
+	signal(SIGTSTP, SIG_DFL);	/* curses is done; let ^Z just suspend */
+#endif
 	if (!locked)
 	    printf("The score file was kept locked, and %s.\n",
 		waswizard ? "is left as it is" : "this score is not in it");
