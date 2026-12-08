@@ -43,7 +43,7 @@ struct utsname ourname;
 
 #ifdef NUMNET
 /* Network machines (for mutual score keeping) */
-static struct network Network[NUMNET] = {
+struct network Network[NUMNET] = {
     { "!ihesa", "/e2/michael/bin/rogue" },
     { "!ihuxe", "/e2/dalka/bin/rogue" },
     { "!ihu1g", "/g4/daf/bin/dnd" },
