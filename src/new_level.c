@@ -411,6 +411,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 	(cur_misc[WEAR_JEWEL] != NULL && 
 	 cur_misc[WEAR_JEWEL]->o_which == MM_JEWEL))
 	aggravate();
+    if (levtype != POSTLEV) wclear(cw);
     light(&hero);
     wmove(cw, hero.y, hero.x);
     waddch(cw, PLAYER);
