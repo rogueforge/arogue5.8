@@ -374,14 +374,16 @@ register char *str;
 		    /*
 		     * Skip to start of string value
 		     */
-		    for (str = *sp ? sp + 1 : sp; *str == '='; str++)
+		    for (str = sp; *str == '='; str++)
 			continue;
 		    /*
 		     * Skip to end of string value
 		     */
-		    for (sp = *str ? str + 1 : str; *sp && *sp != ','; sp++)
+		    for (sp = str; *sp && *sp != ','; sp++)
 			continue;
 		    strucpy(value, str, sp - str);
+		    if (*value == '\0')
+			break;
 		    if (value[0] == '~')
 		    {
 			strcpy(rest, value[1] == '/' ? value + 2 : value + 1);
