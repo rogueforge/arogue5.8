@@ -393,7 +393,9 @@ register char *str;
 		    }
 
 		    /* Put the value into the option field */
-		    if (op->o_putfunc != put_abil) {
+		    if (op->o_putfunc == put_quest)
+			break;
+		    else if (op->o_putfunc != put_abil) {
 			strncpy((char *) op->o_opt, value, LINELEN - 1);
 			((char *) op->o_opt)[LINELEN - 1] = '\0';
 		    }
