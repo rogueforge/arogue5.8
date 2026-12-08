@@ -273,7 +273,7 @@ tstp()
     mvcur(0, COLS - 1, LINES - 1, 0);
     endwin();
     fflush(stdout);
-    kill(0, SIGTSTP);
+    kill(0, SIGSTOP);
     signal(SIGTSTP, tstp);
     crmode();
     noecho();
