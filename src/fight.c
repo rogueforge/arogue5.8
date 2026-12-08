@@ -101,7 +101,9 @@ bool thrown;
 	did_hit = FALSE;
 	mname = (on(player, ISBLIND)) ? "it" : monsters[tp->t_index].m_name;
 	if (!can_blink(tp) &&
-	    (weap->o_type == RELIC ||
+	    (weap == NULL ?
+	     off(*tp, MAGICHIT) && off(*tp, BMAGICHIT) && off(*tp, CMAGICHIT) :
+	     weap->o_type == RELIC ||
 	     ((off(*tp, MAGICHIT) || weap->o_hplus > 0 || weap->o_dplus > 0) &&
 	      (off(*tp, BMAGICHIT) || weap->o_hplus > 1 || weap->o_dplus > 1) &&
 	      (off(*tp, CMAGICHIT) || weap->o_hplus > 2 || weap->o_dplus > 2)))
@@ -122,7 +124,7 @@ bool thrown;
 		hit(weap, tp, NULL, mname, back_stab);
 
 	    /* If the player hit a rust monster, he better have a + weapon */
-	    if (on(*tp, CANRUST) && !thrown &&
+	    if (on(*tp, CANRUST) && !thrown && weap != NULL &&
 		weap->o_type != RELIC &&
 		(weap->o_flags & ISMETAL) &&
 		!(weap->o_flags & ISPROT) &&
@@ -991,7 +993,7 @@ bool back_stab;
 		 * If defender is wearing a cloak of displacement -- no damage
 		 * the first time. (unless its a hurled magic missile)
 		 */
-		if (weap->o_type != MISSILE			 &&
+		if ((weap == NULL || weap->o_type != MISSILE)	 &&
 		    def == &pstats				 &&	
 		    cur_misc[WEAR_CLOAK] != NULL		 &&
 		    cur_misc[WEAR_CLOAK]->o_which == MM_DISP &&
