@@ -796,7 +796,7 @@ int y, x;
 	rnd(100) > 33							&& 
 	(!is_stealth(&player) || (on(*tp, ISUNIQUE) && rnd(100) > 95))	&&
 	(off(player, ISINVIS) || on(*tp, CANSEE))			||
-	(trp->r_flags & ISTREAS)) {
+	(trp != NULL && (trp->r_flags & ISTREAS))) {
 	tp->t_dest = &hero;
 	turn_on(*tp, ISRUN);
 	turn_off(*tp, ISDISGUISE);
