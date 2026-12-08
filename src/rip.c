@@ -214,7 +214,7 @@ short monst;
 	    packend = "at your untimely demise";
 	mvaddstr(LINES - 1, 0, retstr);
 	refresh();
-	gets(prbuf);
+	getnstr(prbuf, LINELEN - 1);
 	showpack(packend);
     }
     purse = 0;	/* Steal all the gold */
@@ -263,7 +263,7 @@ short monst;
 	mvaddstr(LINES - 1, 0, retstr);
 	refresh();
 	fflush(stdout);
-	gets(prbuf);
+	getnstr(prbuf, LINELEN - 1);
     }
 
     /* Check for special options */
