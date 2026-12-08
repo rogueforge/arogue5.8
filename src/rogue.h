@@ -1003,6 +1003,7 @@ extern struct room rooms[];		/* One for each room -- A level */
 extern struct room *oldrp;		/* Roomin(&oldpos) */
 extern struct linked_list *mlist;	/* List of monsters on the level */
 extern struct linked_list *tlist;	/* list of monsters fallen down traps */
+extern struct linked_list *in_flight;	/* A missile on its way, if any */
 extern struct death_type deaths[];	/* all the ways to die */
 extern struct thing player;		/* The rogue */
 extern struct monster monsters[];	/* The initial monster states */
