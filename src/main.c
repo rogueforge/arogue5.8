@@ -176,12 +176,16 @@ char **envp;
     init_stones();			/* Set up stone settings of rings */
     init_materials();			/* Set up materials of wands */
     initscr();				/* Start up cursor package */
+    if (LINES < 24 || COLS < NUMCOLS) {
+	endwin();
+	printf("\nERROR: screen size to small for rogue\n");
+	exit(1);
+    }
+    if (LINES > NUMLINES) LINES = NUMLINES;	/* at most 25 by 80 */
+    if (COLS > NUMCOLS) COLS = NUMCOLS;
+    wresize(stdscr, LINES, COLS);
     init_names();			/* Set up names of scrolls */
     init_misc();			/* Set up miscellaneous magic */
-    if (LINES < 24 || COLS < 80) {
-	printf("\nERROR: screen size to small for rogue\n");
-	byebye();
-    }
     setup();
     /*
      * Set up windows

@@ -37,6 +37,13 @@ extern char toupper();
 #endif
 
 /*
+ * The screen the game plays on is the top left of the terminal, at
+ * most this big; a bigger terminal is cut down to it.
+ */
+#define NUMLINES	25
+#define NUMCOLS		80
+
+/*
  * Maximum number of different things
  */
 #define	MAXROOMS	9
