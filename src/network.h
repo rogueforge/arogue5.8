@@ -13,7 +13,7 @@
 /* Networking information -- should not vary among networking machines */
 #define SYSLEN 9
 #define LOGLEN 8
-#define NUMNET 6
+#undef NUMNET
 struct network {
     char *system;
     char *rogue;
