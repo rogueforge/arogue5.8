@@ -175,10 +175,11 @@ char **envp;
     initscr();				/* Start up cursor package */
     init_names();			/* Set up names of scrolls */
     init_misc();			/* Set up miscellaneous magic */
-    if (LINES < 24 || COLS < 80) {
+    if (getmaxy(stdscr) < LINES || getmaxx(stdscr) < COLS) {
 	printf("\nERROR: screen size to small for rogue\n");
 	byebye();
     }
+    wresize(stdscr, LINES, COLS);
     setup();
     /*
      * Set up windows

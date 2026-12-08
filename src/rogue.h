@@ -37,6 +37,13 @@ extern char toupper();
 #endif
 
 /*
+ * The size of the screen the game is played on, which is not the
+ * terminal's if that is bigger
+ */
+#define LINES		24
+#define COLS		80
+
+/*
  * Maximum number of different things
  */
 #define	MAXROOMS	9
