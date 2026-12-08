@@ -393,8 +393,10 @@ register char *str;
 		    }
 
 		    /* Put the value into the option field */
-		    if (op->o_putfunc != put_abil) 
-			strcpy(op->o_opt, value);
+		    if (op->o_putfunc != put_abil) {
+			strncpy((char *) op->o_opt, value, LINELEN - 1);
+			((char *) op->o_opt)[LINELEN - 1] = '\0';
+		    }
 
 		    else if (*op->o_opt == -1) { /* Only init ability once */
 			register int len = strlen(value);

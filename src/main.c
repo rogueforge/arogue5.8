@@ -74,7 +74,8 @@ char **envp;
     strcat(file_name, "rogue.save");
 
     /* Get default score file */
-    strcpy(score_file, SCOREFILE);
+    strncpy(score_file, SCOREFILE, LINELEN - 1);
+    score_file[LINELEN - 1] = '\0';
 
     if ((env = getenv("ROGUEOPTS")) != NULL)
 	parse_opts(env);
