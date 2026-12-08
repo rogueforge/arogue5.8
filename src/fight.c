@@ -1064,8 +1064,8 @@ register struct thing *tp;
 register char *er, *ee;
 bool back_stab;
 {
-    register char *s,
-    	          att_name[80],	/* Name of attacker */
+    register char *s;
+    char          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
     bool see_monst = !invisible(tp);	/* Can the player see the monster? */
 
@@ -1122,8 +1122,8 @@ register struct object *weapon;
 register struct thing *tp;
 register char *er, *ee;
 {
-    register char *s,
-    	          att_name[80],	/* Name of attacker */
+    register char *s;
+    char          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
     bool see_monst = !invisible(tp);	/* Can the player see the monster? */
 
