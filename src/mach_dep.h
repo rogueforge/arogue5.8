@@ -39,17 +39,21 @@
  * for people to play
  */
 
+#ifndef MAXUSERS
 #if u370 || uts
 #	define	MAXUSERS	40	/* max number of users for this game */
 #else
 #	define	MAXUSERS	15	/* max number of users for this game */
 #endif
-#undef	MAXLOAD		40	/* 10 * max 15 minute load average */
+#endif
+#ifndef MAXLOAD
+#undef	MAXLOAD			/* 10 * max 15 minute load average */
+#endif
 
 #undef	CHECKTIME	15	/* number of minutes between load checks */
 				/* if not defined checks are only on startup */
 
-#ifdef MAXLOAD
+#if MAXLOAD
 #define	LOADAV			/* defined if rogue should provide loadav() */
 
 #ifdef LOADAV
@@ -57,7 +61,7 @@
 #endif
 #endif
 
-#ifdef MAXUSERS
+#if MAXUSERS
 #define	UCOUNT			/* defined if rogue should provide ucount() */
 
 #ifdef UCOUNT
