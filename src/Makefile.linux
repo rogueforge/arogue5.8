@@ -1,0 +1,148 @@
+#
+# Makefile for building Advanced Rogue 5.8 with gcc or clang on Linux,
+# and on FreeBSD, NetBSD and OpenBSD with GNU make, which they call
+# gmake: 'gmake -f Makefile.linux' there.
+#
+# CFLAGS may be replaced, with a distribution's own flags for one.
+# REQUIRED comes after it, so that nothing in CFLAGS undoes it, and
+# lets the compiler build the 1985 source as it stands:
+#
+#   -std=gnu89
+#	The source is C from before the 1989 standard: old-style
+#	function definitions, functions called without being declared
+#	and types left to default to int.  Later standards do not
+#	allow these.
+#   -w
+#	Silence the warnings that style draws.
+#   -fsigned-char
+#	The source keeps small numbers in a char, the characters of
+#	the map and of the keys typed among them, and takes it that a
+#	char can be negative, as it could on a VAX.  On ARM and several
+#	other machines it cannot unless the compiler is told.
+#   -fwrapv
+#	The source takes it that signed arithmetic wraps around when it
+#	overflows, as it did on a VAX.  RN, which fills a new score
+#	table in score(), multiplies a seed that runs past the end of
+#	an int.  gcc otherwise assumes that it never overflows.
+#   -fno-strict-aliasing
+#	At -O2 gcc assumes that pointers to different types never point
+#	at the same storage.  The source was written before that rule.
+#   -D_FILE_OFFSET_BITS=64
+#	On a 32-bit system, have stat() report 64-bit inode numbers and
+#	sizes.  It otherwise fails for a file whose inode number does
+#	not fit in 32 bits, as on many network and large file systems,
+#	and the game can then neither restore a game saved there nor
+#	keep its scores there.  It changes nothing on a 64-bit system.
+#   -DUSG5_2
+#	Build the System V Release 2 side of the source, which asks
+#	curses for the characters that rub out a character and the line
+#	and does not read the terminal's settings itself.
+#
+# gcc and clang do not take all the same flags, and not every version
+# of either takes them all, so each of these is used only if $(CC)
+# accepts it:
+#
+#   -Wno-error=return-type
+#	Functions with no declared type return without a value, which
+#	clang makes an error.
+#   -Wno-error=incompatible-function-pointer-types
+#	Signal handlers are functions with no declared type, which
+#	makes them int and not void.  clang makes that an error too.
+#   -Wno-error=incompatible-pointer-types
+#	A pointer to one type is used where another is wanted; gcc from
+#	version 14 makes that an error.
+#   -Wno-error=int-conversion
+#	An int is used where a pointer goes, and the other way round,
+#	which clang and gcc from version 14 make an error.
+#
+# The checks on the number of users and the load average that
+# mach_dep.h holds are from a time when a machine ran many at once off
+# one processor.  They are left out here, with MAXUSERS and MAXLOAD
+# both 0, so that no game is turned away; a build may set either in
+# LIMITS to turn them back on.  mach_dep.h then gives the game the
+# ucount() that MAXUSERS calls, which asks getutxent() for the logins,
+# and the loadav() that MAXLOAD calls.  OpenBSD has no getutxent(), and
+# there ucount() counts nobody, so a limit on the users never turns a
+# player away.
+#
+# SCOREFILE says where the scores are kept.  It is
+# ~/.local/games/arogue5.8/scorefile unless it is given on the make
+# line, and make writes $(HOME) out when it builds, as open() does not
+# know ~.  Set it empty to go by mach_dep.h's place for it.  The game
+# makes the file if it is not there, but not the directory it is in;
+# 'make -f Makefile.linux install' makes both.  A player can name
+# another score file with the scorefile option.  Each version of rogue
+# keeps its scores in a directory of its own.  After changing SCOREFILE,
+# LIMITS or DEFS, which only change the flags, clean first.
+#
+# crypt(), which checks the wizard's password, is in libcrypt where
+# there is one, and -lcrypt is given wherever a program links with it.
+#
+# A saved game holds the keys the game was played with, and is restored
+# by playing them back: a rogue whose game has changed since refuses it
+# as out of date.
+#
+CC=	gcc
+CFLAGS=	-O2 -g
+SCOREFILE= $(HOME)/.local/games/arogue5.8/scorefile
+SF=	$(if $(SCOREFILE),-DSCOREFILE='"$(SCOREFILE)"')
+LIMITS=	-DMAXUSERS=0 -DMAXLOAD=0
+REQUIRED= -std=gnu89 -w -fsigned-char -fwrapv -fno-strict-aliasing \
+	-D_FILE_OFFSET_BITS=64 -DUSG5_2 \
+	$(ACCEPTED) $(LIMITS) $(SF) $(DEFS)
+accepts= $(shell $(CC) -Werror $(1) -E -x c /dev/null >/dev/null 2>&1 \
+	&& echo $(1))
+ACCEPTED:= $(call accepts,-Wno-error=return-type) \
+	$(call accepts,-Wno-error=incompatible-function-pointer-types) \
+	$(call accepts,-Wno-error=incompatible-pointer-types) \
+	$(call accepts,-Wno-error=int-conversion)
+CRLIB=	-lcurses
+CRYPTLIB:= $(shell echo 'int main(void) { return 0; }' | $(CC) -x c \
+	-o rg.probe.$$$$ - -lcrypt >/dev/null 2>&1 && echo -lcrypt; \
+	rm -f rg.probe.$$$$)
+HDRS=	rogue.h mach_dep.h network.h
+OBJS=	vers.o chase.o command.o daemon.o daemons.o \
+	fight.o encumb.o init.o io.o list.o main.o maze.o \
+	misc.o monsters.o move.o new_level.o options.o outside.o pack.o \
+	passages.o player.o potions.o rg.o rings.o rip.o rooms.o save.o \
+	scrolls.o sticks.o things.o trader.o util.o weapons.o wear.o \
+	wizard.o rogue.o
+
+rogue: $(OBJS)
+	$(CC) $(CFLAGS) $(REQUIRED) $(LDFLAGS) -o rogue $(OBJS) $(CRLIB) $(CRYPTLIB)
+
+.c.o:
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(REQUIRED) -c $<
+
+$(OBJS): $(HDRS)
+
+#
+# 'make -f Makefile.linux install' makes the directory the score file
+# goes in, and the score file itself, empty, if it is not there yet.
+# Only its owner may read or write it: anyone who can open it can also
+# keep it locked, and then no game can record a score.  It makes
+# nothing through a symbolic link.  Run it as whoever built rogue:
+# under sudo, $(HOME) may be root's.
+#
+.PHONY: install check clean
+install:
+	@test -n "$(SCOREFILE)" || { echo "SCOREFILE is not set"; exit 1; }
+	@test ! -h "$(SCOREFILE)" || { echo "$(SCOREFILE) is a symbolic link"; exit 1; }
+	(umask 022 && mkdir -p "$(dir $(SCOREFILE))")
+	test -f "$(SCOREFILE)" || (umask 077 && : > "$(SCOREFILE)")
+
+#
+# 'make -f Makefile.linux check' builds check/rogue with the address
+# sanitizer.  That rogue stops with a report on any read or write
+# outside an array and on any use of freed memory.  DUMP keeps rogue
+# from catching the fault signals itself.
+#
+check:
+	mkdir -p check
+	cd check && ln -sf ../*.c ../*.h ../Makefile.linux . && \
+	$(MAKE) -f Makefile.linux rogue \
+	    DEFS="-DDUMP -fsanitize=address -fno-omit-frame-pointer"
+
+clean:
+	rm -f $(OBJS) rogue
+	rm -rf check

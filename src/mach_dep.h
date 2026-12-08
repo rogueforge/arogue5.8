@@ -28,10 +28,12 @@
 /*
  * where scorefile should live
  */
+#ifndef SCOREFILE
 #ifdef BSD
 #define SCOREFILE	"/usr/games/lib/rogue_roll"
 #else
 #define SCOREFILE	"/usr/lib/games/rogue_roll"
+#endif
 #endif
 
 /*

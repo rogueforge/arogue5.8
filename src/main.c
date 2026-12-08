@@ -321,7 +321,6 @@ setup()
 #endif
 
 #ifndef DUMP
-    signal(SIGHUP, SIG_IGN);	/* a hangup becomes the end of the input */
     signal(SIGILL, bugkill);
     signal(SIGTRAP, bugkill);
     signal(SIGIOT, bugkill);
@@ -333,9 +332,10 @@ setup()
     signal(SIGSEGV, bugkill);
     signal(SIGSYS, bugkill);
     signal(SIGPIPE, bugkill);
-    signal(SIGTERM, auto_save);
 #endif
 
+    signal(SIGHUP, SIG_IGN);	/* a hangup becomes the end of the input */
+    signal(SIGTERM, auto_save);
 #ifdef notdef
     signal(SIGINT, quit);
 #else
