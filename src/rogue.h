@@ -525,6 +525,10 @@ extern char toupper();
 #define CARRYWEAPON	0x50000008	/* A generic weapon */
 #define CANAGE		0x50000010	/* can age you */
 
+#define NEEDSTOACT	0x60000001	/* monster has yet to act this time */
+#define ISDEAD		0x60000002	/* monster is dead and on rlist */
+#define ISELSEWHERE	0x60000004	/* monster is on tlist */
+
 /* Masks for choosing the right flag */
 #define FLAGMASK     0xf0000000
 #define FLAGINDEX    0x0000000f
@@ -1011,6 +1015,7 @@ extern struct thing player;		/* The rogue */
 extern struct monster monsters[];	/* The initial monster states */
 extern struct linked_list *lvl_obj;	/* List of objects on this level */
 extern struct linked_list *monst_dead;	/* Indicates monster that got killed */
+extern struct linked_list *rlist;	/* list of monsters that are dead */
 extern struct object *cur_weapon;	/* Which weapon he is weilding */
 extern struct object *cur_armor;	/* What a well dresssed rogue wears */
 extern struct object *cur_ring[];	/* Which rings are being worn */

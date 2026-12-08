@@ -1364,6 +1364,8 @@ bool pr, points;
     char *monst;
 
     tp = THINGPTR(item);
+    if (on(*tp, ISDEAD))
+	return;
 
     if (pr)
     {
@@ -1426,7 +1428,8 @@ bool pr, points;
 	    o_discard(pitem);
 	pitem = nexti;
     }
-    t_discard(item);
+    turn_on(*tp, ISDEAD);
+    attach(rlist, item);
 }
 
 

@@ -427,6 +427,7 @@ command()
 
 
     }
+    t_free_list(rlist);
 }
 
 /*
