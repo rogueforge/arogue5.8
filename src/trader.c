@@ -242,7 +242,7 @@ price_it()
 	str = inv_name(obj, TRUE);
 	msg("%s for only %d pieces of gold", str, worth);
 	curprice = worth;		/* save price */
-	strcpy(curpurch,str);		/* save item */
+	strncpy(curpurch, str, LINELEN-1);	/* save item */
 	return TRUE;
 }
 
