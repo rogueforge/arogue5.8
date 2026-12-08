@@ -89,6 +89,15 @@ wear()
 		return;
 	    }
 	    waste_time();
+	    {
+		register struct linked_list *pitem;
+
+		for (pitem = pack; pitem != NULL; pitem = next(pitem))
+		    if (pitem == item)
+			break;
+		if (pitem == NULL)
+		    return;
+	    }
 	    obj->o_flags |= ISKNOW;
 	    cur_armor = obj;
 	    addmsg(terse ? "W" : "You are now w");
