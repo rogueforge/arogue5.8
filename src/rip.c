@@ -181,6 +181,43 @@ register short monst;
 
 
 /*
+ * go_on:
+ *	Wait for the player under the last screens of the game: the
+ *	tombstone or the quit and then the pack, and, if leave is set,
+ *	for return once more, before curses is left for the list of
+ *	scores.  It is called once the score is written, so that a
+ *	terminate at a prompt cannot keep the score from being recorded.
+ */
+static
+go_on(flags, leave)
+int flags;
+bool leave;
+{
+    char *packend;
+
+    if (flags != WINNER && flags != SCOREIT && flags != UPDATE) {
+	if (flags == CHICKEN)
+	    packend = "when you quit";
+	else
+	    packend = "at your untimely demise";
+	mvaddstr(LINES - 1, 0, retstr);
+	refresh();
+	getnstr(prbuf, LINELEN - 1);
+	showpack(packend);
+    }
+    purse = 0;	/* Steal all the gold */
+    if (!leave)
+	return;
+    if (flags != SCOREIT && flags != UPDATE)
+    {
+	mvaddstr(LINES - 1, 0, retstr);
+	refresh();
+	fflush(stdout);
+	getnstr(prbuf, LINELEN - 1);
+    }
+}
+
+/*
  * score -- figure score and post it.
  */
 
@@ -211,23 +248,13 @@ short monst;
 	"somehow left",
     };
     int	endit();
-    char *packend;
     struct stat sbuf;
 
     if (!rg_result(amount, flags, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
     signal(SIGINT, byebye);
-    if (flags != WINNER && flags != SCOREIT && flags != UPDATE) {
-	if (flags == CHICKEN)
-	    packend = "when you quit";
-	else
-	    packend = "at your untimely demise";
-	mvaddstr(LINES - 1, 0, retstr);
-	refresh();
-	getnstr(prbuf, LINELEN - 1);
-	showpack(packend);
-    }
-    purse = 0;	/* Steal all the gold */
+    if (wizard)			/* the reply says how to show or edit it */
+	go_on(flags, TRUE);
 
     /*
      * Open file and read list
@@ -237,7 +264,11 @@ short monst;
 	score_fd = open(score_file, O_RDWR|O_NONBLOCK);
     if ((fd = score_fd) < 0 || fstat(fd, &sbuf) < 0
 	|| (sbuf.st_mode & S_IFMT) != S_IFREG)
+    {
+	if (!wizard)
+	    go_on(flags, FALSE);
 	return;
+    }
     outf = fdopen(fd, "w");
 
 #ifndef SYSTEM
@@ -269,20 +300,11 @@ short monst;
     if (flags == SCOREIT) signal(SIGINT, SIG_DFL);
     else signal(SIGINT, byebye);
 
-    if (flags != SCOREIT && flags != UPDATE)
-    {
-	mvaddstr(LINES - 1, 0, retstr);
-	refresh();
-	fflush(stdout);
-	getnstr(prbuf, LINELEN - 1);
-    }
-
-    /* Check for special options */
-    if (strcmp(prbuf, "names") == 0)
-	prflags = REALLIFE;
+    /* Check for special options in the wizard's reply */
 #ifdef WIZARD
-    else if (wizard) {
-	if (strcmp(prbuf, "edit") == 0) prflags = EDITSCORE;
+    if (wizard) {
+	if (strcmp(prbuf, "names") == 0) prflags = REALLIFE;
+	else if (strcmp(prbuf, "edit") == 0) prflags = EDITSCORE;
 	else if (strcmp(prbuf, "add") == 0) {
 	    prflags = ADDSCORE;
 	    waswizard = FALSE;	/* We want the new score recorded */
@@ -291,7 +313,12 @@ short monst;
 #endif
 
     /* Read the score and convert it to a compatible format */
-    if ((compatstr = (char *) malloc(NUMSCORE * SCORELEN)) == NULL) return;
+    if ((compatstr = (char *) malloc(NUMSCORE * SCORELEN)) == NULL)
+    {
+	if (!wizard)
+	    go_on(flags, FALSE);
+	return;
+    }
     if (!waswizard || prflags == EDITSCORE)
 	locked = lock_score(fd);	/* closing the file lets it go */
     num_read = encread(compatstr, NUMSCORE * SCORELEN, fd); /* Read it */
@@ -338,6 +365,8 @@ short monst;
 	if (errors) {
 	    fclose(outf);
 	    free(compatstr);
+	    if (!wizard)
+		go_on(flags, FALSE);
 	    return;
 	}
     }
@@ -545,6 +574,10 @@ short monst;
 
     if (prflags != EDITSCORE)
 	put_scores(top_ten, compatstr, outf, !waswizard && locked);
+    if (!wizard)		/* the table is written: wait now */
+	go_on(flags, TRUE);
+    if (!wizard && strcmp(prbuf, "names") == 0)
+	prflags = REALLIFE;
     if (flags != UPDATE) {
 	if (flags != SCOREIT) {
 	    clear();
