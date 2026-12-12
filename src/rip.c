@@ -198,6 +198,7 @@ short monst;
     register int prflags = 0;
     register int fd, num_read;
     bool locked = TRUE;		/* did we get the lock? (TRUE if none needed) */
+    char *why = "was kept locked";	/* why the score was left out */
     short upquest, wintype, uplevel, uptype;	/* For network updating */
     char upsystem[SYSLEN], uplogin[LOGLEN];
     char *thissys;	/* Holds the name of this system */
@@ -294,6 +295,11 @@ short monst;
     if (!waswizard || prflags == EDITSCORE)
 	locked = lock_score(fd);	/* closing the file lets it go */
     num_read = encread(compatstr, NUMSCORE * SCORELEN, fd); /* Read it */
+    if (num_read < 0 && locked)		/* a table not read is not written */
+    {
+	locked = FALSE;
+	why = "could not be read";
+    }
     scorein(compatstr, top_ten, num_read);	/* Convert it */
     for (scp = sc2 = top_ten; scp < &top_ten[NUMSCORE]; scp++)
 	if ((scp - top_ten + 1) * (int) SCORELEN <= num_read
@@ -551,7 +557,7 @@ short monst;
 	signal(SIGTSTP, SIG_DFL);	/* curses is done; let ^Z just suspend */
 #endif
 	if (!locked)
-	    printf("The score file was kept locked, and %s.\n",
+	    printf("The score file %s, and %s.\n", why,
 		waswizard ? "is left as it is" : "this score is not in it");
 	/*
 	* Print the list
