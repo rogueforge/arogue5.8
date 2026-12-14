@@ -300,8 +300,13 @@ short monst;
     if (flags == SCOREIT) signal(SIGINT, SIG_DFL);
     else if (flags == UPDATE) signal(SIGINT, byebye);
     else {			/* an ending: the score goes in before it ends */
+	sigset_t hold;
 	signal(SIGINT, SIG_IGN);
 	signal(SIGQUIT, SIG_IGN);
+	sigemptyset(&hold);		/* and a hangup or a terminate must */
+	sigaddset(&hold, SIGHUP);	/* not reach auto_save() and lose the */
+	sigaddset(&hold, SIGTERM);	/* score while score() holds the lock */
+	sigprocmask(SIG_BLOCK, &hold, (sigset_t *) NULL);
     }
 
     /* Check for special options in the wizard's reply */
@@ -579,8 +584,13 @@ short monst;
     if (prflags != EDITSCORE)
 	put_scores(top_ten, compatstr, outf, !waswizard && locked);
     if (flags != SCOREIT && flags != UPDATE) {	/* the table is in: let the rest end */
+	sigset_t hold;
 	signal(SIGINT, byebye);
 	signal(SIGQUIT, endit);
+	sigemptyset(&hold);
+	sigaddset(&hold, SIGHUP);
+	sigaddset(&hold, SIGTERM);
+	sigprocmask(SIG_UNBLOCK, &hold, (sigset_t *) NULL);
     }
     if (!wizard)		/* the table is written: wait now */
 	go_on(flags, TRUE);
