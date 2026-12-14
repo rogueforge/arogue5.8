@@ -298,7 +298,11 @@ short monst;
      * endwin() call in byebye() will result in a core dump.
      */
     if (flags == SCOREIT) signal(SIGINT, SIG_DFL);
-    else signal(SIGINT, byebye);
+    else if (flags == UPDATE) signal(SIGINT, byebye);
+    else {			/* an ending: the score goes in before it ends */
+	signal(SIGINT, SIG_IGN);
+	signal(SIGQUIT, SIG_IGN);
+    }
 
     /* Check for special options in the wizard's reply */
 #ifdef WIZARD
@@ -574,6 +578,10 @@ short monst;
 
     if (prflags != EDITSCORE)
 	put_scores(top_ten, compatstr, outf, !waswizard && locked);
+    if (flags != SCOREIT && flags != UPDATE) {	/* the table is in: let the rest end */
+	signal(SIGINT, byebye);
+	signal(SIGQUIT, endit);
+    }
     if (!wizard)		/* the table is written: wait now */
 	go_on(flags, TRUE);
     if (!wizard && strcmp(prbuf, "names") == 0)
